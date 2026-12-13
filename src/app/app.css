@@ -1,0 +1,38 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.25rem 2rem;
+  padding: 0.75rem 1.25rem 0;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.4rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+nav button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+
+nav [aria-current] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+main {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 6rem;
+}

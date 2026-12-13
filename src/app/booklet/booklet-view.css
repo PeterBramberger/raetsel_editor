@@ -1,0 +1,71 @@
+.options {
+  align-items: end;
+  gap: 1rem;
+}
+
+.title {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: 0.25rem;
+  max-width: 30rem;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+}
+
+.choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+ol {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.4rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.handle {
+  cursor: grab;
+  padding: 0 0.35rem;
+  color: var(--muted);
+  touch-action: none;
+}
+
+.number {
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  flex: 1 1 10rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cdk-drag-preview {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drop-list-dragging li:not(.cdk-drag-placeholder) {
+  transition: transform 150ms;
+}

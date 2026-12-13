@@ -1,0 +1,93 @@
+@let booklet = store.booklet();
+<section class="panel">
+  <div class="row options">
+    <label class="title">
+      Titel für das Deckblatt
+      <input
+        #titleField
+        maxlength="80"
+        placeholder="Leer lassen für kein Deckblatt"
+        [value]="booklet.title"
+        (change)="store.setOptions({ title: titleField.value.trim() })"
+      />
+    </label>
+    <label class="choice">
+      <input
+        #solutionsBox
+        type="checkbox"
+        [checked]="booklet.withSolutions"
+        (change)="store.setOptions({ withSolutions: solutionsBox.checked })"
+      />
+      Mit Lösungen
+    </label>
+    <button
+      type="button"
+      class="primary"
+      [disabled]="booklet.entries.length === 0 || creatingPdf()"
+      (click)="downloadPdf()"
+    >
+      {{ creatingPdf() ? 'PDF wird erstellt …' : 'PDF herunterladen' }}
+    </button>
+  </div>
+  <p role="alert" class="error">
+    @if (pdfError()) {
+      Die PDF konnte nicht erstellt werden. Bitte versuche es noch einmal.
+    }
+  </p>
+
+  @if (booklet.entries.length > 0) {
+    <ol cdkDropList (cdkDropListDropped)="drop($event)">
+      @for (entry of booklet.entries; track entry.puzzle.id; let i = $index) {
+        <li cdkDrag>
+          <span class="handle" cdkDragHandle aria-hidden="true" title="Zum Umsortieren ziehen"
+            >⠿</span
+          >
+          <span class="number">{{ i + 1 }}</span>
+          <span class="name">{{ entry.puzzle.title }}</span>
+          <span class="hint">
+            {{ describe(entry.puzzle) }}
+          </span>
+          <span class="row">
+            <button
+              type="button"
+              data-move
+              title="Nach oben"
+              [attr.aria-label]="'Rätsel ' + (i + 1) + ' nach oben'"
+              [disabled]="$first"
+              (click)="move(i, -1)"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              data-move
+              title="Nach unten"
+              [attr.aria-label]="'Rätsel ' + (i + 1) + ' nach unten'"
+              [disabled]="$last"
+              (click)="move(i, 1)"
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="'Rätsel ' + (i + 1) + ' neu würfeln'"
+              (click)="reroll(entry)"
+            >
+              Neu würfeln
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="'Rätsel ' + (i + 1) + ' entfernen'"
+              (click)="remove(entry, i)"
+            >
+              Entfernen
+            </button>
+          </span>
+        </li>
+      }
+    </ol>
+    <button type="button" (click)="clear()">Heft leeren</button>
+  } @else {
+    <p>Das Heft ist noch leer. Lege im Reiter „Rätsel“ ein Rätsel hinein.</p>
+  }
+</section>

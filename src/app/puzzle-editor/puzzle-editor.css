@@ -1,0 +1,79 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: -0.5rem 0 1rem;
+}
+
+.hint:empty {
+  display: none;
+}
+
+fieldset {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+
+.choice input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.words {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  max-height: 24rem;
+  overflow: auto;
+  margin-top: 0.5rem;
+  padding: 0.25rem;
+}
+
+.actions {
+  margin-bottom: 1.25rem;
+}
+
+.add {
+  margin-left: auto;
+}
+
+.add input {
+  width: 4rem;
+}
+
+@media (max-width: 55rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .add {
+    margin-left: 0;
+  }
+}

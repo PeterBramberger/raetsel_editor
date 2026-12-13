@@ -1,0 +1,54 @@
+<header>
+  <h1>Rätsel-Editor</h1>
+  <nav aria-label="Bereiche">
+    <button
+      type="button"
+      [attr.aria-current]="view() === 'puzzle' ? 'page' : null"
+      (click)="show('puzzle')"
+    >
+      Rätsel
+    </button>
+    <button
+      type="button"
+      [attr.aria-current]="view() === 'booklet' ? 'page' : null"
+      (click)="show('booklet')"
+    >
+      Heft ({{ booklet().entries.length }})
+    </button>
+    <button
+      type="button"
+      [attr.aria-current]="view() === 'wordlists' ? 'page' : null"
+      (click)="show('wordlists')"
+    >
+      Wörterlisten
+    </button>
+  </nav>
+</header>
+
+<main>
+  @for (problem of problems(); track problem) {
+    <p class="panel error" role="alert">{{ problem }}</p>
+  }
+
+  @if (view() === 'booklet') {
+    <app-booklet-view />
+  } @else if (wordlists.status() === 'loading') {
+    <p role="status">Wörterlisten werden geladen …</p>
+  } @else if (wordlists.status() === 'error') {
+    <div class="panel" role="alert">
+      <p>Die Wörterlisten konnten nicht geladen werden.</p>
+      <button type="button" (click)="wordlists.load()">Erneut versuchen</button>
+    </div>
+  }
+
+  @if (wordlists.status() === 'ready') {
+    <!-- Bleibt beim Reiterwechsel bestehen, damit Einstellungen und Vorschau nicht verloren gehen. -->
+    <app-puzzle-editor [hidden]="view() !== 'puzzle'" [active]="view() === 'puzzle'" />
+    @if (view() === 'wordlists') {
+      <app-wordlists-view />
+    }
+  }
+</main>
+
+<app-toast />
+<app-dialog />

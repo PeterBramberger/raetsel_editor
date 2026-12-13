@@ -1,0 +1,213 @@
+@if (list(); as list) {
+  <div class="layout">
+    <section class="panel settings" aria-label="Einstellungen">
+      <fieldset>
+        <legend>Rätselart</legend>
+        @for (option of kinds; track option.type) {
+          <label class="choice">
+            <input
+              type="radio"
+              name="kind"
+              [checked]="kind() === option.type"
+              (change)="kind.set(option.type)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </fieldset>
+
+      @switch (kind()) {
+        @case ('word-search') {
+          <label class="field">
+            Wörterliste
+            <select #listSelect (change)="selectList(listSelect.value)">
+              @if (store.ownLists().length) {
+                <optgroup label="Eigene Listen">
+                  @for (item of store.ownLists(); track item.id) {
+                    <option [value]="item.id" [selected]="item.id === list.id">
+                      {{ item.name }}
+                    </option>
+                  }
+                </optgroup>
+              }
+              <optgroup label="Mitgelieferte Listen">
+                @for (item of store.suppliedLists(); track item.id) {
+                  <option [value]="item.id" [selected]="item.id === list.id">
+                    {{ item.name }}
+                  </option>
+                }
+              </optgroup>
+            </select>
+          </label>
+
+          <fieldset>
+            <legend>Größe</legend>
+            @for (option of sizes; track option.size) {
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="size"
+                  [checked]="size() === option.size"
+                  (change)="selectSize(option.size)"
+                />
+                {{ option.label }} ({{ option.size }}×{{ option.size }})
+              </label>
+            }
+          </fieldset>
+
+          <label class="field">
+            Anzahl der Wörter
+            <input
+              #countField
+              type="number"
+              min="1"
+              aria-describedby="count-hint"
+              [max]="words().length"
+              [disabled]="words().length === 0"
+              [value]="wordCount()"
+              (change)="setWordCount(countField)"
+            />
+          </label>
+          <p id="count-hint" class="hint" aria-live="polite">
+            @if (result()?.missing) {
+              Nur {{ wordCount() - result()!.missing }} Wörter möglich, weil sich einige
+              überschneiden.
+            }
+          </p>
+
+          <fieldset>
+            <legend>Wörter ({{ words().length }} von {{ list.words.length }} ausgewählt)</legend>
+            <div class="row">
+              <button type="button" (click)="checkAll(true)">Alle</button>
+              <button type="button" (click)="checkAll(false)">Keine</button>
+            </div>
+            <div class="words">
+              @for (word of list.words; track word) {
+                <label class="choice">
+                  <input
+                    #wordBox
+                    type="checkbox"
+                    [checked]="!excluded().has(word)"
+                    (change)="toggleWord(word, wordBox.checked)"
+                  />
+                  {{ word }}
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+        @case ('number-search') {
+          <fieldset>
+            <legend>Größe</legend>
+            @for (option of numberSizes; track option.size) {
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="size"
+                  [checked]="numberSize() === option.size"
+                  (change)="selectNumberSize(option)"
+                />
+                {{ option.label }} ({{ option.size }}×{{ option.size }})
+              </label>
+            }
+          </fieldset>
+          <label class="field">
+            Anzahl der Zahlen
+            <input
+              #numberCountField
+              type="number"
+              min="1"
+              [max]="maxNumbers"
+              [value]="numberCount()"
+              (change)="setNumberCount(numberCountField)"
+            />
+          </label>
+          <label class="field">
+            Kürzeste Zahl (Ziffern)
+            <input
+              #minField
+              type="number"
+              [min]="numberLength.min"
+              [max]="numberLength.max"
+              [value]="minLength()"
+              (change)="setMinLength(minField)"
+            />
+          </label>
+          <label class="field">
+            Längste Zahl (Ziffern)
+            <input
+              #maxField
+              type="number"
+              [min]="numberLength.min"
+              [max]="numberLength.max"
+              [value]="maxLength()"
+              (change)="setMaxLength(maxField)"
+            />
+          </label>
+        }
+        @case ('dot-grid') {
+          <fieldset>
+            <legend>Schwierigkeit</legend>
+            @for (option of levels; track option.points) {
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="level"
+                  [checked]="level() === option"
+                  (change)="level.set(option)"
+                />
+                {{ option.label }} ({{ option.points }}×{{ option.points }} Punkte,
+                {{ option.lines }} Linien)
+              </label>
+            }
+          </fieldset>
+        }
+      }
+    </section>
+
+    <section class="panel" aria-label="Vorschau">
+      @if (result()?.puzzle; as puzzle) {
+        <div class="row actions">
+          <button type="button" (click)="reroll()">Neu würfeln</button>
+          @if (puzzle.type !== 'dot-grid') {
+            <label class="choice">
+              <input
+                #solutionBox
+                type="checkbox"
+                [checked]="showSolution()"
+                (change)="showSolution.set(solutionBox.checked)"
+              />
+              Lösung anzeigen
+            </label>
+          }
+          <span class="row add">
+            <label>
+              Anzahl
+              <input
+                #amountField
+                type="number"
+                min="1"
+                [max]="maxAmount"
+                [value]="amount()"
+                (change)="setAmount(amountField)"
+              />
+            </label>
+            <button type="button" class="primary" (click)="addToBooklet()">Ins Heft legen</button>
+          </span>
+        </div>
+        @if (puzzle.type === 'dot-grid') {
+          <app-dot-grid-preview [puzzle]="puzzle" />
+        } @else {
+          <app-puzzle-preview [puzzle]="puzzle" [showSolution]="showSolution()" />
+        }
+      } @else if (kind() === 'number-search') {
+        <p role="status">
+          Mit so kurzen Zahlen geht das nicht. Wähle längere oder weniger Zahlen oder ein größeres
+          Gitter.
+        </p>
+      } @else {
+        <p>Wähle links mindestens ein Wort aus, dann erscheint hier das Rätsel.</p>
+      }
+    </section>
+  </div>
+}

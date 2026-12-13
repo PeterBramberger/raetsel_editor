@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light;
+  --border: #c3cad5;
+  --muted: #4b5563;
+  --accent: #1d4ed8;
+  --error: #b42318;
+  --surface: #fff;
+  font:
+    1.0625rem/1.5 system-ui,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #eef1f5;
+  color: #1f2937;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #7b8494;
+  border-radius: 0.4rem;
+  background: var(--surface);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #e5ebf5;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Knöpfe in der dunklen Meldung */
+.toast button {
+  color: inherit;
+  background: transparent;
+  border-color: #9ca3af;
+}
+
+.toast button:hover:not(:disabled) {
+  background: #374151;
+}
+
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+.hint {
+  color: var(--muted);
+}
+
+[hidden] {
+  display: none !important;
+}
