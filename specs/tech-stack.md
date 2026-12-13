@@ -11,7 +11,7 @@
 | Sortieren per Drag-and-drop | `@angular/cdk` | eingerichtet |
 | PDF | `jspdf` | eingerichtet |
 | Speicher | `localStorage` | eingerichtet |
-| Hosting | GitHub Pages über GitHub Actions | ab Phase 5 |
+| Hosting | GitHub Pages über GitHub Actions | eingerichtet |
 
 Pakete werden erst installiert, wenn ihre Phase beginnt.
 

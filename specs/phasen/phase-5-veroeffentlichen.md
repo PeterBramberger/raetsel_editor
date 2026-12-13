@@ -1,6 +1,6 @@
 # Phase 5: Veröffentlichen
 
-Stand: vorbereitet, noch nicht veröffentlicht. Baut auf Phase 4 auf.
+Stand: veröffentlicht unter https://peterbramberger.github.io/raetsel_editor/. Der Probelauf mit einem fehlschlagenden Pull Request steht noch aus. Baut auf Phase 4 auf.
 
 ## Ziel
 
@@ -29,10 +29,10 @@ Was einmal öffentlich war, lässt sich nicht sicher zurückholen. Deshalb vorhe
 ## Aufgaben
 
 - [x] Git-Repository anlegen und die Punkte oben prüfen
-- [ ] Öffentliches Repository auf GitHub anlegen
+- [x] Öffentliches Repository auf GitHub anlegen
 - [x] Workflow für Tests, Build und Veröffentlichung
-- [ ] `base-href` setzen und GitHub Pages auf „GitHub Actions" stellen
-- [ ] README um den Link zur App ergänzen
+- [x] `base-href` setzen und GitHub Pages auf „GitHub Actions" stellen
+- [x] README um den Link zur App ergänzen
 
 ## Fertig, wenn
 

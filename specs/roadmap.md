@@ -53,8 +53,8 @@ Details: `specs/phasen/phase-4-pdf.md`
 
 Details: `specs/phasen/phase-5-veroeffentlichen.md`
 
-- [ ] Git-Repository, GitHub Actions, GitHub Pages
-- [ ] `base-href` auf den Repository-Namen setzen
+- [x] Git-Repository, GitHub Actions, GitHub Pages
+- [x] `base-href` auf den Repository-Namen setzen
 
 ## Phase 6: Zahlensuche
 
