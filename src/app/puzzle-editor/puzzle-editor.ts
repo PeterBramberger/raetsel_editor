@@ -13,6 +13,7 @@ import { createPuzzle, PuzzleResult, PuzzleSettings } from '../puzzles/create-pu
 import { DOT_GRID_LEVELS } from '../puzzles/dot-grid';
 import { NUMBER_LENGTH, NUMBER_SEARCH_SIZES } from '../puzzles/number-search';
 import { Puzzle } from '../puzzles/puzzle';
+import { SUDOKU_LEVELS } from '../puzzles/sudoku';
 import { WORD_SEARCH_SIZES } from '../puzzles/word-search';
 import { newSeed } from '../shared/new-seed';
 import { ToastService } from '../shared/toast';
@@ -20,6 +21,7 @@ import { WordlistStore } from '../wordlists/wordlist-store';
 import { DotGridPreview } from './dot-grid-preview';
 import { PuzzleMaker } from './puzzle-maker';
 import { PuzzlePreview } from './puzzle-preview';
+import { SudokuPreview } from './sudoku-preview';
 import { UnplacedDialog } from './unplaced-dialog';
 
 const MAX_AMOUNT = 50;
@@ -28,13 +30,14 @@ const KINDS: readonly { type: Puzzle['type']; label: string }[] = [
   { type: 'word-search', label: 'Wörtersuche' },
   { type: 'number-search', label: 'Zahlensuche' },
   { type: 'dot-grid', label: 'Punkteraster' },
+  { type: 'sudoku', label: 'Sudoku' },
 ];
 const DEFAULT_NUMBERS = NUMBER_SEARCH_SIZES[NUMBER_SEARCH_SIZES.length - 1];
 const DEFAULT_SIZE = WORD_SEARCH_SIZES[WORD_SEARCH_SIZES.length - 1];
 
 @Component({
   selector: 'app-puzzle-editor',
-  imports: [DotGridPreview, PuzzlePreview],
+  imports: [DotGridPreview, PuzzlePreview, SudokuPreview],
   templateUrl: './puzzle-editor.html',
   styleUrl: './puzzle-editor.css',
 })
@@ -55,6 +58,7 @@ export class PuzzleEditor {
   protected readonly numberLength = NUMBER_LENGTH;
   protected readonly maxNumbers = MAX_NUMBERS;
   protected readonly levels = DOT_GRID_LEVELS;
+  protected readonly sudokuLevels = SUDOKU_LEVELS;
 
   protected readonly kind = signal<Puzzle['type']>('word-search');
 
@@ -83,6 +87,7 @@ export class PuzzleEditor {
   protected readonly minLength = signal<number>(NUMBER_LENGTH.defaultMin);
   protected readonly maxLength = signal<number>(NUMBER_LENGTH.defaultMax);
   protected readonly level = signal<(typeof DOT_GRID_LEVELS)[number]>(DOT_GRID_LEVELS[1]);
+  protected readonly sudokuLevel = signal<(typeof SUDOKU_LEVELS)[number]>(SUDOKU_LEVELS[2]);
 
   private readonly settings = computed<PuzzleSettings>(() => {
     switch (this.kind()) {
@@ -105,13 +110,20 @@ export class PuzzleEditor {
         const { points, lines } = this.level();
         return { type: 'dot-grid', columns: points, rows: points, lines };
       }
+      case 'sudoku':
+        return { type: 'sudoku', emptyCells: this.sudokuLevel().emptyCells };
     }
   });
-  private readonly title = computed(() =>
-    this.kind() === 'word-search'
-      ? (this.list()?.name ?? '')
-      : KINDS.find((kind) => kind.type === this.kind())!.label,
-  );
+  private readonly title = computed(() => {
+    switch (this.kind()) {
+      case 'word-search':
+        return this.list()?.name ?? '';
+      case 'sudoku':
+        return `Sudoku – ${this.sudokuLevel().label}`;
+      default:
+        return KINDS.find((kind) => kind.type === this.kind())!.label;
+    }
+  });
   /** `null`, solange kein Wort ausgewählt ist. */
   protected readonly result = computed<PuzzleResult | null>(() => {
     const settings = this.settings();

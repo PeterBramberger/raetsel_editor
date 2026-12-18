@@ -3,6 +3,7 @@ import wordlists from '../../../public/data/wordlists.json';
 import { createDotGrid, DOT_GRID_LEVELS } from '../puzzles/dot-grid';
 import { createNumberSearch, NUMBER_SEARCH_SIZES } from '../puzzles/number-search';
 import { Puzzle } from '../puzzles/puzzle';
+import { createSudoku, SUDOKU_LEVELS } from '../puzzles/sudoku';
 import { createWordSearch } from '../puzzles/word-search';
 import { drawBooklet } from './draw-booklet';
 import { PdfBooklet, pdfFileName } from './export-booklet';
@@ -175,6 +176,33 @@ describe('drawBooklet', () => {
     ]);
     expect(result.texts.filter((t) => t.text === 'Lösungszahlen')).toHaveLength(3);
     expect(draw({ puzzles: dots, withSolutions: true }).pages).toBe(3);
+  });
+
+  it('zeigt Sudokus mit Regel und auf den Lösungsseiten mit allen Ziffern', () => {
+    const sudokus = SUDOKU_LEVELS.map(({ label, emptyCells }, i) =>
+      createSudoku({ type: 'sudoku', emptyCells }, `Sudoku – ${label}`, i)!,
+    );
+    const dot = createDotGrid({ type: 'dot-grid', columns: 7, rows: 7, lines: 14 }, 'Punkte', 1);
+    const puzzles = [sudokus[0], puzzle('Wald'), dot, ...sudokus.slice(1)];
+    const result = draw({ puzzles, withSolutions: true });
+    expect(result.pages).toBe(7 + 2);
+    expectInsideMargins(result);
+    expect(result.texts.filter((t) => t.text.includes(', Seite ')).map((t) => t.text)).toEqual([
+      'Sudoku – Sehr leicht, Seite 1',
+      'Wald, Seite 2',
+      'Sudoku – Leicht, Seite 4',
+      'Sudoku – Mittel, Seite 5',
+      'Sudoku – Schwer, Seite 6',
+      'Sudoku – Sehr schwer, Seite 7',
+    ]);
+    // Rätselseite: nur die Vorgaben. Lösungsseite: alle 81 Ziffern.
+    const digits = (page: number) =>
+      result.texts.filter((t) => t.page === page && /^[1-9]$/.test(t.text)).length;
+    expect(digits(1)).toBe(81 - 36 + 1); // dazu die Seitenzahl 1
+    expect(digits(8)).toBe(3 * 81 + 1); // drei Sudokus und die Wald-Lösung, dazu die Seitenzahl 8
+    expect(result.texts.some((t) => t.page === 1 && t.text.startsWith('Trage die Ziffern'))).toBe(
+      true,
+    );
   });
 
   it('kodiert Umlaute so, wie die Standardschrift sie erwartet', () => {

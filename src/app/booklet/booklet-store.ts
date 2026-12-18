@@ -101,6 +101,23 @@ function isEntry(entry: BookletEntry | null): boolean {
       settings.type === 'dot-grid'
     );
   }
+  if (puzzle.type === 'sudoku') {
+    const isDigits = (rows: unknown, allowNull: boolean) =>
+      Array.isArray(rows) &&
+      rows.length === 9 &&
+      rows.every(
+        (row) =>
+          Array.isArray(row) &&
+          row.length === 9 &&
+          row.every((d) => (allowNull && d === null) || (Number.isInteger(d) && d >= 1 && d <= 9)),
+      );
+    return (
+      isDigits(puzzle.givens, true) &&
+      isDigits(puzzle.solution, false) &&
+      settings.type === 'sudoku' &&
+      typeof settings.emptyCells === 'number'
+    );
+  }
   const columns = puzzle.grid?.[0]?.length;
   const isSearch =
     columns > 0 &&

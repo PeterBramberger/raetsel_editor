@@ -1,9 +1,10 @@
 import { createDotGrid, DotGridSettings } from './dot-grid';
 import { createNumberSearch, NumberSettings } from './number-search';
 import { Puzzle } from './puzzle';
+import { createSudoku, SudokuSettings } from './sudoku';
 import { createWordSearch, SearchSettings } from './word-search';
 
-export type PuzzleSettings = SearchSettings | NumberSettings | DotGridSettings;
+export type PuzzleSettings = SearchSettings | NumberSettings | DotGridSettings | SudokuSettings;
 
 export interface PuzzleResult {
   /** `null`, wenn die Einstellungen kein Rätsel zulassen. */
@@ -22,6 +23,8 @@ export function createPuzzle(settings: PuzzleSettings, title: string, seed: numb
       return { puzzle: createNumberSearch(settings, title, seed), unplaced: [], missing: 0 };
     case 'dot-grid':
       return { puzzle: createDotGrid(settings, title, seed), unplaced: [], missing: 0 };
+    case 'sudoku':
+      return { puzzle: createSudoku(settings, title, seed), unplaced: [], missing: 0 };
   }
 }
 
@@ -29,6 +32,10 @@ export function createPuzzle(settings: PuzzleSettings, title: string, seed: numb
 export function describePuzzle(puzzle: Puzzle): string {
   if (puzzle.type === 'dot-grid') {
     return `${puzzle.columns}×${puzzle.rows} Punkte, ${puzzle.edges.length} Linien`;
+  }
+  if (puzzle.type === 'sudoku') {
+    const empty = puzzle.givens.flat().filter((digit) => digit === null).length;
+    return `9×9, ${empty} freie Felder`;
   }
   const entries = puzzle.type === 'word-search' ? 'Wörter' : 'Zahlen';
   return `${puzzle.grid[0].length}×${puzzle.grid.length}, ${puzzle.placements.length} ${entries}`;

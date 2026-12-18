@@ -5,8 +5,10 @@ import {
   SearchPuzzle,
   solutionCells,
   solutionHeading,
+  SudokuPuzzle,
   wordColumns,
 } from '../puzzles/puzzle';
+import { SUDOKU_RULE } from '../puzzles/sudoku';
 import type { PdfBooklet } from './export-booklet';
 import { toPrintable } from './printable';
 import { layoutWords, PositionedWord } from './word-layout';
@@ -30,6 +32,12 @@ const WORD_LINE = 6;
 const DOT_GRID_WIDTH = 100;
 const DOT_RADIUS = 1;
 const DOT_LINE_WIDTH = 1;
+/** Abstand des Rahmens zu den äußeren Punkten. */
+const DOT_FRAME_PADDING = 5;
+const SUDOKU_CELL = 16;
+const SUDOKU_FONT = 28;
+const SUDOKU_THIN_LINE = 0.3;
+const SUDOKU_BOX_LINE = 0.8;
 const SOLUTION_WIDTH = 75;
 const SOLUTION_CAPTION_FONT = 11;
 const SOLUTIONS_PER_PAGE = 4;
@@ -67,11 +75,17 @@ export function drawBooklet(doc: jsPDF, { title, withSolutions, puzzles }: PdfBo
     drawCover(doc, title);
   }
 
-  const references: { puzzle: SearchPuzzle; page: number }[] = [];
+  const references: { puzzle: SearchPuzzle | SudokuPuzzle; page: number }[] = [];
   for (const puzzle of puzzles) {
     if (puzzle.type === 'dot-grid') {
       numberedPage();
       drawDotGridPuzzle(doc, puzzle); // steht nicht auf den Lösungsseiten, die Figur ist schon da
+      continue;
+    }
+    if (puzzle.type === 'sudoku') {
+      numberedPage();
+      references.push({ puzzle, page });
+      drawSudokuPuzzle(doc, puzzle);
       continue;
     }
     const layout = layoutPuzzle(doc, puzzle);
@@ -141,8 +155,8 @@ function drawTitle(doc: jsPDF, lines: readonly string[]): void {
 /** Oben das leere Raster zum Bearbeiten, unten die vorgezeichnete Figur. */
 function drawDotGridPuzzle(doc: jsPDF, puzzle: DotGridPuzzle): void {
   drawTitle(doc, [toPrintable(puzzle.title)]);
-  const left = MARGIN.left + DOT_RADIUS;
-  drawDotGrid(doc, puzzle, left, MARGIN.top + 14, false);
+  const left = MARGIN.left + DOT_FRAME_PADDING;
+  drawDotGrid(doc, puzzle, left, MARGIN.top + 17, false);
   drawDotGrid(doc, puzzle, left, CONTENT_BOTTOM - DOT_GRID_WIDTH - 8, true);
 }
 
@@ -159,6 +173,13 @@ function drawDotGrid(
     doc.setLineWidth(DOT_LINE_WIDTH);
     for (const [from, to] of edges) doc.line(x(from.x), y(from.y), x(to.x), y(to.y));
   }
+  doc.setLineWidth(0.3);
+  doc.rect(
+    left - DOT_FRAME_PADDING,
+    top - DOT_FRAME_PADDING,
+    DOT_GRID_WIDTH + 2 * DOT_FRAME_PADDING,
+    DOT_GRID_WIDTH + 2 * DOT_FRAME_PADDING,
+  );
   doc.setFillColor(0, 0, 0);
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
@@ -215,7 +236,62 @@ function drawGrid(
   doc.rect(left, top, columns * cell, puzzle.grid.length * cell);
 }
 
-function drawSolution(doc: jsPDF, puzzle: SearchPuzzle, page: number, slot: number): void {
+function drawSudokuPuzzle(doc: jsPDF, puzzle: SudokuPuzzle): void {
+  setFont(doc, TITLE_FONT, 'bold');
+  const titleLines: string[] = doc.splitTextToSize(toPrintable(puzzle.title), CONTENT_WIDTH);
+  drawTitle(doc, titleLines);
+  const gridTop =
+    MARGIN.top + capHeight(TITLE_FONT) + (titleLines.length - 1) * lineHeight(TITLE_FONT) + 5;
+  drawSudokuGrid(doc, puzzle, MARGIN.left, gridTop, SUDOKU_CELL, false);
+
+  setFont(doc, WORD_FONT);
+  const ruleLines: string[] = doc.splitTextToSize(SUDOKU_RULE, CONTENT_WIDTH);
+  const ruleTop = gridTop + 9 * SUDOKU_CELL + 6 + capHeight(WORD_FONT);
+  ruleLines.forEach((line, i) => doc.text(line, MARGIN.left, ruleTop + i * WORD_LINE));
+}
+
+/** Vorgaben schwarz, mit Lösung kommen die übrigen Ziffern grau dazu. */
+function drawSudokuGrid(
+  doc: jsPDF,
+  { givens, solution }: SudokuPuzzle,
+  left: number,
+  top: number,
+  cell: number,
+  withSolution: boolean,
+): void {
+  const font = (cell * SUDOKU_FONT) / SUDOKU_CELL;
+  givens.forEach((row, y) =>
+    row.forEach((given, x) => {
+      if (given === null && !withSolution) return;
+      setFont(doc, font, given !== null && withSolution ? 'bold' : 'normal');
+      doc.setTextColor(given === null ? 120 : 0);
+      doc.text(
+        String(given ?? solution[y][x]),
+        left + (x + 0.5) * cell,
+        top + (y + 0.5) * cell + capHeight(font) / 2,
+        { align: 'center' },
+      );
+    }),
+  );
+  doc.setTextColor(0);
+
+  const size = 9 * cell;
+  const scale = cell / SUDOKU_CELL;
+  for (let i = 1; i < 9; i++) {
+    doc.setLineWidth((i % 3 === 0 ? SUDOKU_BOX_LINE : SUDOKU_THIN_LINE) * Math.max(scale, 0.6));
+    doc.line(left + i * cell, top, left + i * cell, top + size);
+    doc.line(left, top + i * cell, left + size, top + i * cell);
+  }
+  doc.setLineWidth(SUDOKU_BOX_LINE * Math.max(scale, 0.6));
+  doc.rect(left, top, size, size);
+}
+
+function drawSolution(
+  doc: jsPDF,
+  puzzle: SearchPuzzle | SudokuPuzzle,
+  page: number,
+  slot: number,
+): void {
   const left = slot % 2 === 0 ? MARGIN.left : PAGE.width - MARGIN.right - SOLUTION_WIDTH;
   const slotHeight = (CONTENT_BOTTOM - MARGIN.top) / 2;
   const top = MARGIN.top + Math.floor(slot / 2) * slotHeight;
@@ -231,6 +307,10 @@ function drawSolution(doc: jsPDF, puzzle: SearchPuzzle, page: number, slot: numb
     ),
   );
   const gridTop = top + lines.length * lineHeight(SOLUTION_CAPTION_FONT) + 2;
+  if (puzzle.type === 'sudoku') {
+    drawSudokuGrid(doc, puzzle, left, gridTop, 8, true);
+    return;
+  }
   const cell = Math.min(SOLUTION_WIDTH / puzzle.grid[0].length, cellSize(puzzle));
   drawGrid(doc, puzzle, left, gridTop, cell, true);
 }

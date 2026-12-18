@@ -162,6 +162,22 @@
             }
           </fieldset>
         }
+        @case ('sudoku') {
+          <fieldset>
+            <legend>Schwierigkeit</legend>
+            @for (option of sudokuLevels; track option.emptyCells) {
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="sudoku-level"
+                  [checked]="sudokuLevel() === option"
+                  (change)="sudokuLevel.set(option)"
+                />
+                {{ option.label }} ({{ option.emptyCells }} freie Felder)
+              </label>
+            }
+          </fieldset>
+        }
       }
     </section>
 
@@ -197,6 +213,8 @@
         </div>
         @if (puzzle.type === 'dot-grid') {
           <app-dot-grid-preview [puzzle]="puzzle" />
+        } @else if (puzzle.type === 'sudoku') {
+          <app-sudoku-preview [puzzle]="puzzle" [showSolution]="showSolution()" />
         } @else {
           <app-puzzle-preview [puzzle]="puzzle" [showSolution]="showSolution()" />
         }
@@ -205,6 +223,9 @@
           Mit so kurzen Zahlen geht das nicht. Wähle längere oder weniger Zahlen oder ein größeres
           Gitter.
         </p>
+      } @else if (kind() === 'sudoku') {
+        <p role="status">Gerade ließ sich kein passendes Sudoku erzeugen. Bitte neu würfeln.</p>
+        <button type="button" (click)="reroll()">Neu würfeln</button>
       } @else {
         <p>Wähle links mindestens ein Wort aus, dann erscheint hier das Rätsel.</p>
       }

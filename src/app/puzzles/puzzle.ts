@@ -31,7 +31,18 @@ export interface DotGridPuzzle {
   edges: [Cell, Cell][];
 }
 
-export type Puzzle = SearchPuzzle | DotGridPuzzle;
+export interface SudokuPuzzle {
+  type: 'sudoku';
+  id: string;
+  title: string;
+  seed: number;
+  /** Zeilenweise: `givens[y][x]`, `null` heißt leeres Feld. */
+  givens: (number | null)[][];
+  /** Die Lösung, vollständig ausgefüllt. */
+  solution: number[][];
+}
+
+export type Puzzle = SearchPuzzle | DotGridPuzzle | SudokuPuzzle;
 
 /** Alle Zellen der Lösung als Schlüssel `zeile * spalten + spalte`. */
 export function solutionCells(puzzle: SearchPuzzle): Set<number> {

@@ -7,10 +7,11 @@ import { DotGridPuzzle } from '../puzzles/puzzle';
     <h2>{{ puzzle().title }}</h2>
     @for (withFigure of [false, true]; track withFigure) {
       <svg
-        viewBox="-1.5 -1.5 103 103"
+        viewBox="-5.5 -5.5 111 111"
         role="img"
         [attr.aria-label]="withFigure ? 'Vorgezeichnete Figur' : 'Leeres Punkteraster'"
       >
+        <rect class="frame" x="-5" y="-5" width="110" height="110" />
         @if (withFigure) {
           @for (edge of puzzle().edges; track $index) {
             <line
@@ -36,11 +37,16 @@ import { DotGridPuzzle } from '../puzzles/puzzle';
       margin-top: 0;
       font-size: 1.6rem;
     }
-    /* 10 von 16 cm Seitenbreite, wie im Druck */
+    /* 11 von 16 cm Seitenbreite, wie im Druck mit Rahmen */
     svg {
       display: block;
-      width: 62.5%;
+      width: 69.4%;
       margin-bottom: 12%;
+    }
+    .frame {
+      fill: none;
+      stroke: #111;
+      stroke-width: 0.3;
     }
     line {
       stroke: #111;

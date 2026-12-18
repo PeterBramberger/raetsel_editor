@@ -70,3 +70,30 @@ Details: `specs/phasen/phase-7-punkteraster.md`
 
 - [x] Zufällige, zusammenhängende Figuren in drei Schwierigkeitsstufen
 - [x] Oben leeres Raster zum Bearbeiten, unten die vorgezeichnete Figur, in Vorschau und PDF
+- [x] Außenrahmen um beide Raster
+
+## Phase 8: Sudoku
+
+Details: `specs/phasen/phase-8-sudoku.md`
+
+- [x] Generator mit Startwert, genau eine Lösung, punktsymmetrische Vorgaben
+- [x] Fünf Stufen nach Zahl der freien Felder (36 bis 56)
+- [x] Auswahl der Stufe, Vorschau mit Lösung, Heft und PDF
+- [ ] Probedruck auf Lesbarkeit prüfen
+
+## Phase 9: Fragenpools
+
+Details: `specs/phasen/phase-9-fragenpools.md`
+
+- [ ] Zwei Pools selbst schreiben: „Allgemeinwissen" und „Haus und Garten"
+- [ ] Reiter „Fragenpools": anlegen, ändern, löschen, zurücksetzen
+- [ ] Speichern in `localStorage`, Export und Import als JSON
+
+## Phase 10: Kreuzworträtsel
+
+Details: `specs/phasen/phase-10-kreuzwortraetsel.md`
+
+- [ ] Freies Kreuzworträtsel aus einem Pool, höchstens 15×15
+- [ ] Nummerierte Fragen „Waagerecht" und „Senkrecht"
+- [ ] Wählbares Lösungswort aus markierten Feldern
+- [ ] Vorschau mit Lösung, Heft und PDF

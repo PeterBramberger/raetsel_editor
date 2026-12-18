@@ -40,6 +40,7 @@ Eine dritte Rätselart: Unten steht eine Figur aus Punkten und Linien, oben ein 
 
 - Beide Raster sind gleich groß: 10 cm breit und hoch, linksbündig. Zwischen den Punkten liegen damit 2,5 cm, 1,7 cm oder 1,25 cm.
 - Punkte sind gut sichtbar (2 mm), Linien kräftig (1 mm).
+- Jedes Raster hat einen dünnen Außenrahmen (0,3 mm) mit 5 mm Abstand zu den äußeren Punkten, in Vorschau und PDF.
 - Punkteraster stehen nicht auf den Lösungsseiten.
 
 ## Aufgaben

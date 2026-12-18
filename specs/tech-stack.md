@@ -17,7 +17,7 @@ Pakete werden erst installiert, wenn ihre Phase beginnt.
 
 ## Entscheidungen
 
-**Kein Backend.** Mitgelieferte Wörterlisten sind eine statische JSON-Datei. Eigene Listen und das aktuelle Heft liegen in `localStorage`. Sie bleiben dort, bis jemand die Browserdaten löscht, und gelten nur für diesen Browser. JSON-Export und -Import dienen als Sicherung für Wörterlisten, nicht für das Heft.
+**Kein Backend.** Mitgelieferte Wörterlisten und Fragenpools sind statische JSON-Dateien. Eigene Listen, Pools und das aktuelle Heft liegen in `localStorage`. Sie bleiben dort, bis jemand die Browserdaten löscht, und gelten nur für diesen Browser. JSON-Export und -Import dienen als Sicherung für Wörterlisten, nicht für das Heft.
 
 **PDF direkt zeichnen.** jsPDF zeichnet Text und Linien als Vektoren. Das bleibt im Druck scharf, anders als ein Screenshot der Seite. Das Punkteraster braucht ohnehin Linien und Kreise. Die jsPDF-Standardschriften decken Ä, Ö, Ü und ß ab.
 
@@ -31,9 +31,11 @@ Pakete werden erst installiert, wenn ihre Phase beginnt.
 
 ```
 public/data/wordlists.json   mitgelieferte Wörterlisten
+public/data/cluepools.json   mitgelieferte Fragenpools (ab Phase 9)
 tools/                       einmalige Hilfsskripte, nicht Teil der App
 src/app/puzzles/             Modelle und Generatoren, kein Angular-Import
 src/app/wordlists/           Laden, Bearbeiten, Speichern von Listen
+src/app/cluepools/           Laden, Bearbeiten, Speichern von Fragenpools (ab Phase 9)
 src/app/puzzle-editor/       Einstellungen, Vorschau und Popup
 src/app/booklet/             Warenkorb
 src/app/pdf/                 PDF-Export
@@ -46,6 +48,12 @@ Wörterlisten-Datei:
 
 ```json
 { "version": 1, "lists": [{ "id": "pilze", "name": "Pilze", "words": ["Steinpilz"] }] }
+```
+
+Fragenpool-Datei (ab Phase 9):
+
+```json
+{ "version": 1, "pools": [{ "id": "allgemeinwissen", "name": "Allgemeinwissen", "entries": [{ "answer": "Katze", "clue": "Haustier, das miaut" }] }] }
 ```
 
 Rätsel sind eine Union mit dem Unterscheidungsfeld `type`. Warenkorb und PDF-Export kennen nur diese Union:
@@ -73,8 +81,29 @@ interface DotGridPuzzle {
   edges: [Cell, Cell][]; // die Figur, zugleich die Lösung
 }
 
-type Puzzle = SearchPuzzle | DotGridPuzzle;
+interface SudokuPuzzle {          // Phase 8
+  type: 'sudoku';
+  id: string;
+  title: string;
+  seed: number;
+  givens: (number | null)[][];    // null = freies Feld
+  solution: number[][];
+}
+
+interface CrosswordPuzzle {       // Phase 10
+  type: 'crossword';
+  id: string;
+  title: string;
+  seed: number;
+  grid: (string | null)[][];      // Lösung, null = freies Feld
+  entries: CrosswordEntry[];      // Nummer, Richtung, Antwort, Frage, Felder
+  solutionWord: { word: string; cells: Cell[] } | null;
+}
+
+type Puzzle = SearchPuzzle | DotGridPuzzle | SudokuPuzzle | CrosswordPuzzle;
 ```
+
+Details zu Sudoku und Kreuzworträtsel stehen in `specs/phasen/phase-8-sudoku.md` und `specs/phasen/phase-10-kreuzwortraetsel.md`.
 
 ## Seitenlayout
 
@@ -89,9 +118,13 @@ Vorbild für die Wörtersuche ist `../woertersuche/woertersuche_fuer_oma_sobota.
 
 Ränder im Vorbild: 2,5 cm links, rechts und oben, 2 cm unten.
 
-**Abweichung vom Vorbild:** Das Gitter hat **keine inneren Linien**, nur den äußeren Rahmen. Das gilt auch für die Vorschau.
+**Abweichung vom Vorbild:** Das Gitter hat **keine inneren Linien**, nur den äußeren Rahmen. Das gilt auch für die Vorschau, aber nur für Wörter- und Zahlensuche.
 
-**Punkteraster**, ein Rätsel pro A4-Seite: oben das leere Raster zum Bearbeiten, unten die vorgezeichnete Figur. Beide Raster sind gleich groß und haben gleich viele Punkte.
+**Punkteraster**, ein Rätsel pro A4-Seite: oben das leere Raster zum Bearbeiten, unten die vorgezeichnete Figur. Beide Raster sind gleich groß, haben gleich viele Punkte und einen dünnen Außenrahmen.
+
+**Sudoku**, ein Rätsel pro A4-Seite: Felder 1,6 cm, Ziffern 28 pt, dünne Linien zwischen den Feldern und kräftige um die Blöcke. Darunter die Regel in einem Satz.
+
+**Kreuzworträtsel**, ein Rätsel pro A4-Seite: Titel, Gitter mit 1 cm großen Feldern (höchstens 15×15), Kästchen für das Lösungswort, darunter die Fragen in zwei Spalten „Waagerecht" und „Senkrecht" in 12 pt. Nur Felder mit Buchstaben haben einen Rahmen.
 
 ## Regeln für den Such-Generator
 
