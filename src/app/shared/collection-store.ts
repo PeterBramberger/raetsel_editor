@@ -59,7 +59,9 @@ export abstract class CollectionStore<T extends NamedItem> {
   async load(): Promise<void> {
     this.status.set('loading');
     try {
-      const response = await fetch(this.config.url);
+      // Immer beim Server nachfragen, sonst bleibt nach einer Änderung bis zu 10 Minuten die alte
+      // Datei aus dem Browser-Zwischenspeicher stehen.
+      const response = await fetch(this.config.url, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const file = await response.json();
       const items = file?.[this.config.fileKey];
