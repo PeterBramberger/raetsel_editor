@@ -8,7 +8,7 @@ Für Kreuzworträtsel braucht es zu jeder Antwort eine Frage. Fragenpools sind d
 
 ## Entschieden
 
-- **Zwei mitgelieferte Pools:** „Bayern" (Schafkopf, Politik, Orte, Brauchtum, Vereinsleben, Feier- und Namenstage, Brauereien) und „Küche, Natur und Alltag" (polnisches Essen und Süßes, Weihnachten, Tiere, Haushaltsgeräte, Pilze, Alltag), jeweils mindestens 40, besser 60 Einträge mit leichten bis mittelschweren Fragen.
+- **Drei mitgelieferte Pools:** „Bayern" (Schafkopf, Politik, Orte, Brauchtum, Vereinsleben, Feier- und Namenstage, Brauereien), „Küche, Natur und Alltag (polnisch)" (polnisches Essen und Süßes, Weihnachten, Tiere, Haushaltsgeräte, Pilze, Alltag) und „Küche, Natur und Alltag" (derselbe Pool ohne polnische Inhalte), jeweils mindestens 40, besser 60 Einträge mit leichten bis mittelschweren Fragen.
 - **Fragen dürfen mehrdeutig sein,** das macht die Rätsel kniffliger. Erst die Kreuzungen verraten dann die richtige Antwort.
 - **Alle Fragen sind selbst geschrieben.** Nichts wird aus Rätselheften, Zeitschriften, Kreuzworträtsel-Hilfen oder Wiktionary übernommen. Solche Sammlungen sind als Datenbank geschützt oder stehen unter Lizenzen mit Pflichten.
 - **Eigene Pools nur von Hand in der App.** Keine KI in der App, weil sie einen Zugangsschlüssel bräuchte, und der gehört nicht ins Frontend.
@@ -84,7 +84,8 @@ interface CluePool {
 ## Aufgaben
 
 - [x] Pool „Bayern" schreiben (66 Einträge)
-- [x] Pool „Küche, Natur und Alltag" schreiben (88 Einträge)
+- [x] Pool „Küche, Natur und Alltag (polnisch)" schreiben (88 Einträge)
+- [x] Pool „Küche, Natur und Alltag" ohne polnische Inhalte (59 Einträge)
 - [x] Laden, Speichern, Export und Import der Wörterlisten verallgemeinern
 - [x] Reiter „Fragenpools" mit Anlegen, Ändern, Löschen, Zurücksetzen
 - [x] Prüfregeln beim Speichern und Import

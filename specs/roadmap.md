@@ -87,7 +87,8 @@ Details: `specs/phasen/phase-8-sudoku.md`
 Details: `specs/phasen/phase-9-fragenpools.md`
 
 - [x] Pool „Bayern" (66 Einträge)
-- [x] Pool „Küche, Natur und Alltag" (88 Einträge)
+- [x] Pool „Küche, Natur und Alltag (polnisch)" (88 Einträge)
+- [x] Pool „Küche, Natur und Alltag" ohne polnische Inhalte (59 Einträge)
 - [x] Reiter „Fragenpools": anlegen, ändern, löschen, zurücksetzen
 - [x] Speichern in `localStorage`, Export und Import als JSON
 
