@@ -1,6 +1,6 @@
 # Phase 10: Kreuzworträtsel
 
-Stand: geplant. Baut auf den Phasen 2 bis 4 und 9 auf.
+Stand: umgesetzt, der Probedruck auf Papier steht noch aus. Baut auf den Phasen 2 bis 4 und 9 auf.
 
 ## Ziel
 
@@ -14,7 +14,7 @@ Eine fünfte Rätselart: ein freies Kreuzworträtsel aus den Einträgen eines Fr
   - Fragen in Kästchen wären für die Zielgruppe zu klein gedruckt.
 - **Fragen stehen unter dem Gitter,** getrennt nach „Waagerecht" und „Senkrecht", in normaler Schriftgröße.
 - **Lösungswort wählbar, anfangs an:** Markierte Felder ergeben in einer Reihe unter dem Gitter ein Wort.
-- **Anzahl der Antworten einstellbar:** 8 bis 20, Standard 12.
+- **Anzahl der Antworten einstellbar:** 8 bis 18, Standard 12, höchstens so viele, wie der Pool hat.
 - **Die Gittergröße ergibt sich aus dem Generator,** höchstens 15×15. Einstellen lässt sie sich nicht.
 - **Ein Kreuzworträtsel pro Seite,** reicht der Platz für die Fragen nicht, geht es auf einer Fortsetzungsseite weiter wie in Phase 4.
 
@@ -38,6 +38,16 @@ Eine reine Funktion in `src/app/puzzles/`. Eingabe: Einträge des Pools, Anzahl,
 6. Gelingt das nicht, beginnt ein neuer Versuch mit anderer Reihenfolge. Die Zahl der Versuche ist begrenzt. Von allen gelungenen Versuchen gewinnt der mit dem kleinsten Gitter.
 
 Durch die Kreuzungsregel hängt das Rätsel immer zusammen.
+
+Eine Simulation mit je 100 Startwerten und beiden mitgelieferten Pools zeigt, wo die Grenze liegt:
+
+| Antworten | gelungen | Zeit höchstens |
+|---|---|---|
+| 8 bis 15 | 100 % | 0,1 s |
+| 18 | 100 % | 0,3 s |
+| 20 | 30 bis 43 % | 0,3 s |
+
+Mehr als 18 Antworten passen nicht zuverlässig in 15×15, deshalb hört die Einstellung bei 18 auf. Jedes gelungene Rätsel hatte ein Lösungswort.
 
 **Nummerieren:** Die Felder werden zeilenweise von links oben durchgegangen. Jedes Feld, an dem eine waagerechte oder senkrechte Antwort beginnt, bekommt die nächste Nummer. Beginnen dort beide, teilen sie sich die Nummer.
 
@@ -70,7 +80,7 @@ Durch die Kreuzungsregel hängt das Rätsel immer zusammen.
 - **Lösungswort:** eine Reihe leerer Kästchen in Feldgröße mit denselben kleinen Ziffern, darüber „Lösungswort".
 - **Fragen:**
   - Zwei Spalten: links „Waagerecht", rechts „Senkrecht".
-  - Jede Zeile beginnt mit der Nummer, dahinter steht die Frage und in Klammern die Zahl der Buchstaben, zum Beispiel „7 Haustier, das miaut (5)".
+  - Jede Zeile beginnt mit der Nummer, dahinter steht die Frage und in Klammern die Zahl der Buchstaben, zum Beispiel „7 Bayerisch für Brötchen (6)".
   - Schrift 12 pt, lange Fragen werden umbrochen.
 - **Lösungsseiten:** dasselbe Raster mit vier Gittern wie in Phase 4. Die Felder werden so verkleinert, dass das Gitter höchstens 7,5 cm breit ist. Die Buchstaben sind eingetragen, darunter steht das Lösungswort.
 
@@ -112,24 +122,24 @@ interface CrosswordSettings {
 
 ## Aufgaben
 
-- [ ] Platzieren mit Kreuzungs- und Nachbarregeln
-- [ ] Ersatz nicht passender Antworten und begrenzte Versuche
-- [ ] Nummerieren
-- [ ] Lösungswort wählen und Felder zuordnen
-- [ ] Auswahl der Art, des Pools, der Anzahl und des Lösungsworts
-- [ ] Vorschau mit Nummern, Fragen und ein- und ausblendbarer Lösung
-- [ ] Heft, PDF-Seite mit Fortsetzung und Lösungsseiten
+- [x] Platzieren mit Kreuzungs- und Nachbarregeln
+- [x] Ersatz nicht passender Antworten und begrenzte Versuche
+- [x] Nummerieren
+- [x] Lösungswort wählen und Felder zuordnen
+- [x] Auswahl der Art, des Pools, der Anzahl und des Lösungsworts
+- [x] Vorschau mit Nummern, Fragen und ein- und ausblendbarer Lösung
+- [x] Heft, PDF-Seite mit Fortsetzung und Lösungsseiten
 
 ## Tests
 
-- [ ] Jede Antwort steht genau an ihren Feldern, und alle Kreuzungen tragen denselben Buchstaben, über viele Startwerte
-- [ ] Im Gitter steht keine waagerechte oder senkrechte Buchstabenreihe aus zwei oder mehr Feldern, die keine Antwort ist
-- [ ] Alle Antworten hängen zusammen, das Gitter ist höchstens 15×15
-- [ ] Nummern steigen zeilenweise und gehören zu den richtigen Anfangsfeldern
-- [ ] Die Felder des Lösungsworts sind verschieden und ergeben das Wort, das Wort kommt nicht als Antwort im Rätsel vor
-- [ ] Zu kleiner Pool endet mit dem Hinweis statt in einer Endlosschleife
-- [ ] Gleicher Startwert ergibt dasselbe Rätsel
-- [ ] Nichts ragt über die Ränder, mit 20 Antworten und langen Fragen
+- [x] Jede Antwort steht genau an ihren Feldern, und alle Kreuzungen tragen denselben Buchstaben, über viele Startwerte
+- [x] Im Gitter steht keine waagerechte oder senkrechte Buchstabenreihe aus zwei oder mehr Feldern, die keine Antwort ist
+- [x] Alle Antworten hängen zusammen, das Gitter ist höchstens 15×15
+- [x] Nummern steigen zeilenweise und gehören zu den richtigen Anfangsfeldern
+- [x] Die Felder des Lösungsworts sind verschieden und ergeben das Wort, das Wort kommt nicht als Antwort im Rätsel vor
+- [x] Zu kleiner Pool endet mit dem Hinweis statt in einer Endlosschleife
+- [x] Gleicher Startwert ergibt dasselbe Rätsel
+- [x] Nichts ragt über die Ränder, mit 18 Antworten und langen Fragen
 
 ## Fertig, wenn
 

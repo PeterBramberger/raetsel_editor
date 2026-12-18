@@ -9,7 +9,9 @@ import {
   untracked,
 } from '@angular/core';
 import { BookletStore } from '../booklet/booklet-store';
+import { CluePoolStore } from '../cluepools/cluepool-store';
 import { createPuzzle, PuzzleResult, PuzzleSettings } from '../puzzles/create-puzzle';
+import { CROSSWORD_COUNT } from '../puzzles/crossword';
 import { DOT_GRID_LEVELS } from '../puzzles/dot-grid';
 import { NUMBER_LENGTH, NUMBER_SEARCH_SIZES } from '../puzzles/number-search';
 import { Puzzle } from '../puzzles/puzzle';
@@ -18,6 +20,7 @@ import { WORD_SEARCH_SIZES } from '../puzzles/word-search';
 import { newSeed } from '../shared/new-seed';
 import { ToastService } from '../shared/toast';
 import { WordlistStore } from '../wordlists/wordlist-store';
+import { CrosswordPreview } from './crossword-preview';
 import { DotGridPreview } from './dot-grid-preview';
 import { PuzzleMaker } from './puzzle-maker';
 import { PuzzlePreview } from './puzzle-preview';
@@ -26,23 +29,45 @@ import { UnplacedDialog } from './unplaced-dialog';
 
 const MAX_AMOUNT = 50;
 const MAX_NUMBERS = 30;
-const KINDS: readonly { type: Puzzle['type']; label: string }[] = [
-  { type: 'word-search', label: 'Wörtersuche' },
-  { type: 'number-search', label: 'Zahlensuche' },
-  { type: 'dot-grid', label: 'Punkteraster' },
-  { type: 'sudoku', label: 'Sudoku' },
+const KINDS: readonly { type: Puzzle['type']; label: string; info: string }[] = [
+  {
+    type: 'word-search',
+    label: 'Wörtersuche',
+    info: 'Im Buchstabengitter verstecken sich die Wörter unter dem Gitter: waagerecht, senkrecht oder schräg, auch rückwärts. Gefundene Wörter werden eingekreist oder angemalt.',
+  },
+  {
+    type: 'number-search',
+    label: 'Zahlensuche',
+    info: 'Wie die Wörtersuche, nur mit Zahlen: Die Zahlen unter dem Gitter stehen in allen Richtungen im Zifferngitter.',
+  },
+  {
+    type: 'dot-grid',
+    label: 'Punkteraster',
+    info: 'Unten ist eine Figur aus Linien vorgezeichnet. Sie wird Linie für Linie in das leere Punkteraster darüber übertragen.',
+  },
+  {
+    type: 'sudoku',
+    label: 'Sudoku',
+    info: 'Trage die Ziffern 1 bis 9 so ein, dass jede in jeder Zeile, jeder Spalte und jedem 3×3-Block genau einmal vorkommt.',
+  },
+  {
+    type: 'crossword',
+    label: 'Kreuzworträtsel',
+    info: 'Die Antworten auf die Fragen unter dem Gitter werden waagerecht oder senkrecht ab dem nummerierten Feld eingetragen. Die Buchstaben in den Kreisen ergeben das Lösungswort.',
+  },
 ];
 const DEFAULT_NUMBERS = NUMBER_SEARCH_SIZES[NUMBER_SEARCH_SIZES.length - 1];
 const DEFAULT_SIZE = WORD_SEARCH_SIZES[WORD_SEARCH_SIZES.length - 1];
 
 @Component({
   selector: 'app-puzzle-editor',
-  imports: [DotGridPreview, PuzzlePreview, SudokuPreview],
+  imports: [CrosswordPreview, DotGridPreview, PuzzlePreview, SudokuPreview],
   templateUrl: './puzzle-editor.html',
   styleUrl: './puzzle-editor.css',
 })
 export class PuzzleEditor {
   protected readonly store = inject(WordlistStore);
+  protected readonly pools = inject(CluePoolStore);
   private readonly bookletStore = inject(BookletStore);
   private readonly maker = inject(PuzzleMaker);
   private readonly unplacedDialog = inject(UnplacedDialog);
@@ -59,6 +84,7 @@ export class PuzzleEditor {
   protected readonly maxNumbers = MAX_NUMBERS;
   protected readonly levels = DOT_GRID_LEVELS;
   protected readonly sudokuLevels = SUDOKU_LEVELS;
+  protected readonly crosswordCount = CROSSWORD_COUNT;
 
   protected readonly kind = signal<Puzzle['type']>('word-search');
 
@@ -89,6 +115,20 @@ export class PuzzleEditor {
   protected readonly level = signal<(typeof DOT_GRID_LEVELS)[number]>(DOT_GRID_LEVELS[1]);
   protected readonly sudokuLevel = signal<(typeof SUDOKU_LEVELS)[number]>(SUDOKU_LEVELS[2]);
 
+  private readonly selectedPoolId = signal<string | null>(null);
+  protected readonly pool = computed(
+    () => this.pools.items().find((p) => p.id === this.selectedPoolId()) ?? this.pools.items()[0],
+  );
+  private readonly requestedAnswers = signal<number>(CROSSWORD_COUNT.default);
+  /** Höchstens so viele Antworten, wie der Pool hat. */
+  protected readonly maxAnswers = computed(() =>
+    Math.min(CROSSWORD_COUNT.max, this.pool()?.entries.length ?? 0),
+  );
+  protected readonly answerCount = computed(() =>
+    Math.min(this.requestedAnswers(), this.maxAnswers()),
+  );
+  protected readonly withSolutionWord = signal(true);
+
   private readonly settings = computed<PuzzleSettings>(() => {
     switch (this.kind()) {
       case 'word-search':
@@ -112,6 +152,13 @@ export class PuzzleEditor {
       }
       case 'sudoku':
         return { type: 'sudoku', emptyCells: this.sudokuLevel().emptyCells };
+      case 'crossword':
+        return {
+          type: 'crossword',
+          entries: this.pool()?.entries ?? [],
+          count: this.answerCount(),
+          withSolutionWord: this.withSolutionWord(),
+        };
     }
   });
   private readonly title = computed(() => {
@@ -120,14 +167,17 @@ export class PuzzleEditor {
         return this.list()?.name ?? '';
       case 'sudoku':
         return `Sudoku – ${this.sudokuLevel().label}`;
+      case 'crossword':
+        return this.pool()?.name ?? '';
       default:
         return KINDS.find((kind) => kind.type === this.kind())!.label;
     }
   });
-  /** `null`, solange kein Wort ausgewählt ist. */
+  /** `null`, solange kein Wort ausgewählt ist oder die Fragenpools fehlen. */
   protected readonly result = computed<PuzzleResult | null>(() => {
     const settings = this.settings();
     if (settings.type === 'word-search' && settings.words.length === 0) return null;
+    if (settings.type === 'crossword' && settings.entries.length === 0) return null;
     return createPuzzle(settings, this.title(), this.seed());
   });
 
@@ -175,6 +225,15 @@ export class PuzzleEditor {
     const { min, max } = NUMBER_LENGTH;
     this.maxLength.set(readNumber(field, this.maxLength(), max, min));
     this.minLength.update((length) => Math.min(length, this.maxLength()));
+  }
+
+  protected selectPool(id: string): void {
+    this.selectedPoolId.set(id);
+  }
+
+  protected setAnswerCount(field: HTMLInputElement): void {
+    const value = readNumber(field, this.answerCount(), this.maxAnswers(), CROSSWORD_COUNT.min);
+    this.requestedAnswers.set(value);
   }
 
   protected setAmount(field: HTMLInputElement): void {

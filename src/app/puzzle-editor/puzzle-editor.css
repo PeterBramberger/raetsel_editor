@@ -77,3 +77,55 @@ legend {
     margin-left: 0;
   }
 }
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.info {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: help;
+}
+
+.info:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: 18rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 15%);
+  color: #111;
+  font-size: 0.9rem;
+  font-weight: normal;
+  line-height: 1.35;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.info:hover .tooltip,
+.info:focus .tooltip {
+  visibility: visible;
+  opacity: 1;
+}

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import cluepools from '../../public/data/cluepools.json';
 import wordlists from '../../public/data/wordlists.json';
 import { App } from './app';
 
@@ -20,7 +21,11 @@ const TEST_LISTS = [
 async function start(
   fetchResult: () => Promise<unknown> = async () => ({ version: 1, lists: TEST_LISTS }),
 ) {
-  vi.stubGlobal('fetch', async () => ({ ok: true, json: fetchResult }));
+  const pools = async () => ({ version: 1, pools: cluepools.pools.slice(0, 1) });
+  vi.stubGlobal('fetch', async (url: string) => ({
+    ok: true,
+    json: url.includes('cluepools') ? pools : fetchResult,
+  }));
   const fixture = TestBed.createComponent(App);
   const root: HTMLElement = fixture.nativeElement;
   const settle = async () => {
@@ -422,6 +427,101 @@ describe('App', () => {
       await page.click('Rätsel');
       await page.click('Verwerfen');
       expect(words(page)).toHaveLength(0);
+    });
+  });
+
+  it('Kreuzworträtsel: zeigt Fragen und Lösungswort und legt es ins Heft', async () => {
+    const page = await start();
+    await selectKind(page, 4);
+    expect(page.text('app-crossword-preview h2')).toEqual(['Bayern']);
+    expect(page.text('app-crossword-preview h3')).toEqual([
+      'Lösungswort',
+      'Waagerecht',
+      'Senkrecht',
+    ]);
+    expect(page.all('app-crossword-preview .clues li')).toHaveLength(12);
+    expect(page.all('app-crossword-preview .grid b')).toHaveLength(0);
+    page.one<HTMLInputElement>('.actions input[type=checkbox]').click();
+    await page.settle();
+    expect(page.all('app-crossword-preview .grid b').length).toBeGreaterThan(12);
+
+    const box = page.all<HTMLInputElement>('.settings input[type=checkbox]')[0];
+    box.click();
+    await page.settle();
+    expect(page.text('app-crossword-preview h3')).toEqual(['Waagerecht', 'Senkrecht']);
+
+    await page.click('Ins Heft legen');
+    expect(storedEntries()[0].puzzle.type).toBe('crossword');
+    expect(storedEntries()[0].settings.entries).toHaveLength(cluepools.pools[0].entries.length);
+    TestBed.resetTestingModule();
+    const again = await start();
+    await again.click('Heft (1)');
+    expect(again.text('app-booklet-view li .hint')[0]).toMatch(/^\d+×\d+, 12 Fragen$/);
+  });
+
+  it('erklärt jede Rätselart in einem Infokästchen', async () => {
+    const page = await start();
+    const infos = page.all('.kind .info');
+    expect(infos).toHaveLength(5);
+    expect(infos[3].getAttribute('aria-label')).toContain('Trage die Ziffern 1 bis 9');
+    expect(page.text('.kind .tooltip')[4]).toContain('Lösungswort');
+  });
+
+  describe('Fragenpools', () => {
+    const answers = (page: Page) => page.all<HTMLInputElement>('[data-field=answer]');
+    const clues = (page: Page) => page.all<HTMLInputElement>('[data-field=clue]');
+
+    it('zeigt die mitgelieferten Pools', async () => {
+      const page = await start();
+      await page.click('Fragenpools');
+      expect(page.text('app-cluepools-view li .name')).toContain('Bayern');
+    });
+
+    it('zeigt bei neuen Pools 15 Zeilen, das Plus und Enter ergänzen eine', async () => {
+      const page = await start();
+      await page.click('Fragenpools');
+      await page.click('Neuer Pool');
+      expect(answers(page)).toHaveLength(15);
+      await page.click('+ Eintrag hinzufügen');
+      expect(answers(page)).toHaveLength(16);
+      clues(page)[15].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      await page.settle();
+      expect(answers(page)).toHaveLength(17);
+
+      await page.fill(answers(page)[0], 'Katze');
+      await page.fill(answers(page)[1], 'Igel');
+      await page.fill(clues(page)[1], 'Hat Stacheln');
+      await page.click('Speichern');
+      expect(page.text('form')[0]).toContain('Noch 14 Einträge bis zum Speichern.');
+      expect(page.text('#pool-name-error')).toEqual(['Bitte einen Namen eingeben.']);
+      expect(page.text('form .error').filter(Boolean)).toContain('Bitte auch die Frage eingeben.');
+    });
+
+    it('speichert einen eigenen Pool, der nach Neustart noch da ist', async () => {
+      const page = await start();
+      await page.click('Fragenpools');
+      await page.click('Neuer Pool');
+      await page.fill(page.one<HTMLInputElement>('[data-field=name]'), 'Tiere');
+      for (let i = 0; i < 15; i++) {
+        await page.fill(answers(page)[i], `Tier${String.fromCharCode(97 + i)}`);
+        await page.fill(clues(page)[i], `Frage Nummer ${i + 1}`);
+      }
+      await page.click('Speichern');
+      expect(page.text('app-cluepools-view li .name')[0]).toBe('Tiere');
+      TestBed.resetTestingModule();
+      const again = await start();
+      await again.click('Fragenpools');
+      expect(again.text('app-cluepools-view li .name')).toContain('Tiere');
+    });
+
+    it('fragt beim Verlassen mit ungespeicherten Änderungen', async () => {
+      const page = await start();
+      await page.click('Fragenpools');
+      await page.click('Neuer Pool');
+      await page.fill(answers(page)[0], 'Katze');
+      await page.click('Rätsel');
+      await page.click('Verwerfen');
+      expect(answers(page)).toHaveLength(0);
     });
   });
 

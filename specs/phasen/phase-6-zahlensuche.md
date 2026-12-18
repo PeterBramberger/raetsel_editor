@@ -26,6 +26,7 @@ Neben Wörtern lassen sich auch Zahlen in einem Zifferngitter suchen, mit demsel
 ### Oberfläche
 
 - Im Reiter „Rätsel" wählt man zuerst die Art: „Wörtersuche" oder „Zahlensuche".
+- Neben jeder Art steht ein Infokästchen (ⓘ). Beim Drüberfahren mit der Maus oder per Tastaturfokus erklärt es in ein bis zwei Sätzen, wie das Rätsel funktioniert.
 - Bei der Zahlensuche ersetzen „Kürzeste Zahl" und „Längste Zahl" die Wörterliste. Möglich sind 2 bis 6 Ziffern, damit jede Zahl auch ins kleinste Gitter passt.
 - Ein Wechsel der Größe setzt die Anzahl auf den voreingestellten Wert.
 - Der Titel ist „Zahlensuche", die Überschrift unter dem Gitter „Lösungszahlen".

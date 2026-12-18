@@ -1,10 +1,12 @@
 import { toGridText } from '../puzzles/grid-text';
+import { parseCollectionFile } from '../shared/collection-file';
+
+export { checkName, MAX_NAME_LENGTH, sameName } from '../shared/collection-file';
 import { Wordlist } from './wordlist';
 
 export const MIN_WORDS = 10;
 const MIN_LETTERS = 2;
 const MAX_LETTERS = 25;
-export const MAX_NAME_LENGTH = 60;
 
 /** „Küche“ wird „Kueche“, „ÖL“ wird „OEL“. */
 export function normalizeWord(raw: string): string {
@@ -46,16 +48,6 @@ export function checkWords(raw: readonly string[]): WordsCheck {
   return { words, errors, missing: Math.max(0, MIN_WORDS - words.length) };
 }
 
-export const sameName = (a: string, b: string) =>
-  a.trim().toLocaleLowerCase('de') === b.trim().toLocaleLowerCase('de');
-
-export function checkName(name: string, others: readonly string[]): string | null {
-  if (name.trim() === '') return 'Bitte einen Namen eingeben.';
-  if (name.trim().length > MAX_NAME_LENGTH) return `Höchstens ${MAX_NAME_LENGTH} Zeichen.`;
-  if (others.some((other) => sameName(other, name))) return 'Diesen Namen gibt es schon.';
-  return null;
-}
-
 export function isWordlists(data: unknown): data is Wordlist[] {
   return (
     Array.isArray(data) &&
@@ -71,33 +63,20 @@ export function isWordlists(data: unknown): data is Wordlist[] {
 
 /** Liest eine exportierte Datei. Wirft einen Fehler mit verständlichem Text, wenn etwas nicht stimmt. */
 export function parseWordlistFile(text: string): Wordlist[] {
-  let file: { version?: unknown; lists?: unknown } | null;
-  try {
-    file = JSON.parse(text);
-  } catch {
-    throw new Error('Die Datei ist kein gültiges JSON.');
-  }
-  if (file?.version !== 1 || !isWordlists(file.lists)) {
-    throw new Error('Die Datei enthält keine Wörterlisten aus dem Rätsel-Editor.');
-  }
-  if (file.lists.length === 0) throw new Error('Die Datei enthält keine Listen.');
-
-  const ids = new Set<string>();
-  const names: string[] = [];
-  return file.lists.map(({ id, name, words }) => {
-    const nameError = checkName(name, names);
-    if (nameError) throw new Error(`Liste „${name}“: ${nameError}`);
-    if (id === '' || ids.has(id))
-      throw new Error(`Liste „${name}“: Die Kennung fehlt oder ist doppelt.`);
-    const check = checkWords(words);
-    const index = check.errors.findIndex((error) => error !== null);
-    if (index >= 0)
-      throw new Error(`Liste „${name}“, Wort „${words[index]}“: ${check.errors[index]}`);
-    if (check.missing > 0) {
-      throw new Error(`Liste „${name}“: Es fehlen Wörter, mindestens ${MIN_WORDS} sind nötig.`);
-    }
-    ids.add(id);
-    names.push(name);
-    return { id, name: name.trim(), words: check.words };
+  return parseCollectionFile(text, {
+    fileKey: 'lists',
+    itemLabel: 'Liste',
+    itemsLabel: 'Listen',
+    isItems: isWordlists,
+    checkContent: ({ id, name, words }) => {
+      const check = checkWords(words);
+      const index = check.errors.findIndex((error) => error !== null);
+      if (index >= 0)
+        throw new Error(`Liste „${name}“, Wort „${words[index]}“: ${check.errors[index]}`);
+      if (check.missing > 0) {
+        throw new Error(`Liste „${name}“: Es fehlen Wörter, mindestens ${MIN_WORDS} sind nötig.`);
+      }
+      return { id, name, words: check.words };
+    },
   });
 }

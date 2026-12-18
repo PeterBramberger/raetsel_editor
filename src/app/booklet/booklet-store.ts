@@ -118,6 +118,31 @@ function isEntry(entry: BookletEntry | null): boolean {
       typeof settings.emptyCells === 'number'
     );
   }
+  if (puzzle.type === 'crossword') {
+    const width = puzzle.grid?.[0]?.length;
+    return (
+      width > 0 &&
+      puzzle.grid.every((row) => Array.isArray(row) && row.length === width) &&
+      Array.isArray(puzzle.entries) &&
+      puzzle.entries.every(
+        (e) =>
+          typeof e?.number === 'number' &&
+          typeof e.clue === 'string' &&
+          typeof e.answer === 'string' &&
+          (e.direction === 'across' || e.direction === 'down') &&
+          Array.isArray(e.cells) &&
+          e.cells.every(isCell),
+      ) &&
+      (puzzle.solutionWord === null ||
+        (typeof puzzle.solutionWord?.word === 'string' &&
+          Array.isArray(puzzle.solutionWord.cells) &&
+          puzzle.solutionWord.cells.every(isCell))) &&
+      settings.type === 'crossword' &&
+      Array.isArray(settings.entries) &&
+      typeof settings.count === 'number' &&
+      typeof settings.withSolutionWord === 'boolean'
+    );
+  }
   const columns = puzzle.grid?.[0]?.length;
   const isSearch =
     columns > 0 &&

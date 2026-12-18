@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { DialogService } from '../shared/dialog';
 import { download } from '../shared/download';
+import { importCollection } from '../shared/import-collection';
 import { ToastService } from '../shared/toast';
 import { parseWordlistFile } from './validation';
 import { Wordlist } from './wordlist';
@@ -191,43 +192,11 @@ export class WordlistsView {
     download(new Blob([json], { type: 'application/json' }), 'woerterlisten.json');
   }
 
-  protected async importFile(field: HTMLInputElement): Promise<void> {
-    const file = field.files?.[0];
-    if (!file) return;
-    try {
-      await this.importText(await file.text());
-    } catch (error) {
-      await this.dialogs.ask({
-        title: 'Import nicht möglich',
-        text: `${error instanceof Error ? error.message : error} Es wurde nichts übernommen.`,
-        buttons: [{ label: 'OK', value: null, primary: true }],
-        escape: null,
-      });
-    } finally {
-      field.value = ''; // sonst löst dieselbe Datei beim nächsten Mal kein Ereignis aus
-    }
-  }
-
-  private async importText(text: string): Promise<void> {
-    const { added, existing } = this.store.planImport(parseWordlistFile(text));
-    const replace =
-      existing.length > 0 &&
-      (await this.dialogs.ask({
-        title: 'Vorhandene Listen ersetzen?',
-        text: 'Diese Listen gibt es schon mit anderem Inhalt:',
-        items: existing.map((list) => list.name),
-        buttons: [
-          { label: 'Ersetzen', value: true },
-          { label: 'Überspringen', value: false, primary: true },
-        ],
-        escape: false,
-      }));
-    const lists = replace ? [...added, ...existing] : added;
-    lists.forEach((list) => this.store.save(list));
-    this.toasts.show(
-      lists.length === 0
-        ? 'Keine Liste übernommen.'
-        : `${lists.length} ${lists.length === 1 ? 'Liste' : 'Listen'} importiert.`,
-    );
+  protected importFile(field: HTMLInputElement): Promise<void> {
+    return importCollection(field, this.store, parseWordlistFile, this.dialogs, this.toasts, {
+      one: 'Liste',
+      many: 'Listen',
+      nothing: 'Keine Liste übernommen.',
+    });
   }
 }

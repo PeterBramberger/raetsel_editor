@@ -62,7 +62,7 @@ Deshalb hört die schwerste Stufe bei 56 auf.
 - Ein Sudoku pro A4-Seite, linksbündig wie die anderen Arten.
 - Felder sind 1,6 cm groß, das Gitter ist damit 14,4 cm breit. Ziffern 28 pt, zentriert.
 - Dünne Linien (0,3 mm) zwischen den Feldern, kräftige Linien (0,8 mm) um die 3×3-Blöcke und außen. Die Regel „keine inneren Linien" gilt nur für Wörter- und Zahlensuche.
-- Unter dem Gitter steht die Regel: „Trage die Ziffern 1 bis 9 so ein, dass jede in jeder Zeile, jeder Spalte und jedem Block genau einmal vorkommt."
+- Unter dem Gitter steht kein Regeltext. Wie Sudoku geht, erklärt das Infokästchen neben der Rätselart.
 - **Lösungsseiten:** dasselbe Raster mit vier Gittern wie in Phase 4, jedes 7,2 cm breit. Vorgaben schwarz und fett, ergänzte Ziffern grau.
 
 ## Datenmodell

@@ -1,6 +1,6 @@
 # Phase 9: Fragenpools
 
-Stand: geplant. Baut auf Phase 3 auf und bereitet Phase 10 vor.
+Stand: umgesetzt und geprüft. Baut auf Phase 3 auf und bereitet Phase 10 vor.
 
 ## Ziel
 
@@ -8,7 +8,8 @@ Für Kreuzworträtsel braucht es zu jeder Antwort eine Frage. Fragenpools sind d
 
 ## Entschieden
 
-- **Zwei mitgelieferte Pools:** „Allgemeinwissen" und „Haus und Garten", jeweils mindestens 60 Einträge mit leichten bis mittelschweren Fragen.
+- **Zwei mitgelieferte Pools:** „Bayern" (Schafkopf, Politik, Orte, Brauchtum, Vereinsleben, Feier- und Namenstage, Brauereien) und „Küche, Natur und Alltag" (polnisches Essen und Süßes, Weihnachten, Tiere, Haushaltsgeräte, Pilze, Alltag), jeweils mindestens 40, besser 60 Einträge mit leichten bis mittelschweren Fragen.
+- **Fragen dürfen mehrdeutig sein,** das macht die Rätsel kniffliger. Erst die Kreuzungen verraten dann die richtige Antwort.
 - **Alle Fragen sind selbst geschrieben.** Nichts wird aus Rätselheften, Zeitschriften, Kreuzworträtsel-Hilfen oder Wiktionary übernommen. Solche Sammlungen sind als Datenbank geschützt oder stehen unter Lizenzen mit Pflichten.
 - **Eigene Pools nur von Hand in der App.** Keine KI in der App, weil sie einen Zugangsschlüssel bräuchte, und der gehört nicht ins Frontend.
 - **Ein eigener Reiter „Fragenpools"** neben „Wörterlisten". Die beiden Datenarten bleiben getrennt.
@@ -20,7 +21,9 @@ Für Kreuzworträtsel braucht es zu jeder Antwort eine Frage. Fragenpools sind d
 ### Mitgelieferte Pools
 
 - Sie liegen in `public/data/cluepools.json` und werden relativ geladen, wie `wordlists.json`.
-- Antworten haben 3 bis 10 Buchstaben, damit sie sich gut kreuzen lassen. Fragen sind kurz, eindeutig und ohne Fachwissen lösbar, zum Beispiel „Haustier, das miaut" für „Katze".
+- Antworten haben 3 bis 13 Buchstaben, damit sie sich gut kreuzen lassen. Fragen sind kurz und ohne Fachwissen lösbar, zum Beispiel „Bayerisch für Brötchen" für „Semmel".
+- Die Inhalte sind gemeinsam mit dem Ersteller geprüft.
+- Ein Pool mit Orts-, Kirch- und Waldnamen aus der Gemeinde Erdweg ist vorerst zurückgestellt.
 - Jede Antwort kommt pro Pool nur einmal vor.
 
 ### Pools bearbeiten
@@ -31,7 +34,7 @@ Für Kreuzworträtsel braucht es zu jeder Antwort eine Frage. Fragenpools sind d
 - Enter im Fragefeld der letzten Zeile wirkt wie das Plus.
 - Beim Speichern gilt:
   - Ganz leere Zeilen werden ignoriert. Ist nur eines der beiden Felder gefüllt, wird das am Feld gemeldet.
-  - **Antwort:** Umlaute und ß werden umgewandelt („Brücke" wird „Bruecke"). Erlaubt sind nur Buchstaben, keine Leer- oder Bindestriche, weil jede Antwort eine durchgehende Reihe im Gitter ist. 3 bis 15 Buchstaben. Doppelte Antworten werden gemeldet.
+  - **Antwort:** Umlaute und ß werden umgewandelt („Brücke" wird „Bruecke"). Erlaubt sind nur Buchstaben, keine Leer- oder Bindestriche, weil jede Antwort eine durchgehende Reihe im Gitter ist. 3 bis 15 Buchstaben. Doppelte Antworten werden gemeldet, doppelte Fragen sind erlaubt.
   - **Frage:** 3 bis 80 Zeichen. Umlaute bleiben. Die Frage darf die Antwort nicht enthalten, Groß- und Kleinschreibung zählt nicht.
   - Fehlen Einträge bis zur Mindestanzahl, steht dort, wie viele: „Noch 4 Einträge bis zum Speichern."
   - Der Name darf nicht leer und nicht schon vergeben sein.
@@ -56,9 +59,9 @@ Pool-Datei:
   "version": 1,
   "pools": [
     {
-      "id": "allgemeinwissen",
-      "name": "Allgemeinwissen",
-      "entries": [{ "answer": "Katze", "clue": "Haustier, das miaut" }]
+      "id": "bayern",
+      "name": "Bayern",
+      "entries": [{ "answer": "Semmel", "clue": "Bayerisch für Brötchen" }]
     }
   ]
 }
@@ -80,21 +83,21 @@ interface CluePool {
 
 ## Aufgaben
 
-- [ ] Pool „Allgemeinwissen" schreiben (mindestens 60 Einträge)
-- [ ] Pool „Haus und Garten" schreiben (mindestens 60 Einträge)
-- [ ] Laden, Speichern, Export und Import der Wörterlisten verallgemeinern
-- [ ] Reiter „Fragenpools" mit Anlegen, Ändern, Löschen, Zurücksetzen
-- [ ] Prüfregeln beim Speichern und Import
+- [x] Pool „Bayern" schreiben (66 Einträge)
+- [x] Pool „Küche, Natur und Alltag" schreiben (88 Einträge)
+- [x] Laden, Speichern, Export und Import der Wörterlisten verallgemeinern
+- [x] Reiter „Fragenpools" mit Anlegen, Ändern, Löschen, Zurücksetzen
+- [x] Prüfregeln beim Speichern und Import
 
 ## Tests
 
-- [ ] Beide mitgelieferten Pools erfüllen alle Prüfregeln
-- [ ] Jede Prüfregel beim Speichern, auch halb gefüllte Zeilen und eine Frage, die die Antwort enthält
-- [ ] Neuer Pool zeigt 15 Zeilen, das Plus ergänzt eine
-- [ ] Zurücksetzen stellt den mitgelieferten Pool her
-- [ ] Export und anschließender Import ergeben dieselben Pools
-- [ ] Eine Datei mit Wörterlisten wird im Reiter „Fragenpools" abgelehnt und umgekehrt
-- [ ] Wörterlisten verhalten sich nach dem Verallgemeinern unverändert
+- [x] Alle mitgelieferten Pools erfüllen alle Prüfregeln
+- [x] Jede Prüfregel beim Speichern, auch halb gefüllte Zeilen und eine Frage, die die Antwort enthält
+- [x] Neuer Pool zeigt 15 Zeilen, das Plus ergänzt eine
+- [x] Zurücksetzen stellt den mitgelieferten Pool her
+- [x] Export und anschließender Import ergeben dieselben Pools
+- [x] Eine Datei mit Wörterlisten wird im Reiter „Fragenpools" abgelehnt und umgekehrt
+- [x] Wörterlisten verhalten sich nach dem Verallgemeinern unverändert
 
 ## Fertig, wenn
 

@@ -15,9 +15,6 @@ export const SUDOKU_LEVELS = [
   { label: 'Sehr schwer', emptyCells: 56 },
 ] as const;
 
-export const SUDOKU_RULE =
-  'Trage die Ziffern 1 bis 9 so ein, dass jede in jeder Zeile, jeder Spalte und jedem Block genau einmal vorkommt.';
-
 const SIZE = 9;
 const CELLS = SIZE * SIZE;
 const ALL_DIGITS = 0b1111111110; // Bit n steht für die Ziffer n

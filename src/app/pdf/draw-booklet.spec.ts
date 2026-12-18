@@ -1,4 +1,6 @@
 import { jsPDF } from 'jspdf';
+import cluepools from '../../../public/data/cluepools.json';
+import { createCrossword, CROSSWORD_COUNT } from '../puzzles/crossword';
 import wordlists from '../../../public/data/wordlists.json';
 import { createDotGrid, DOT_GRID_LEVELS } from '../puzzles/dot-grid';
 import { createNumberSearch, NUMBER_SEARCH_SIZES } from '../puzzles/number-search';
@@ -200,9 +202,54 @@ describe('drawBooklet', () => {
       result.texts.filter((t) => t.page === page && /^[1-9]$/.test(t.text)).length;
     expect(digits(1)).toBe(81 - 36 + 1); // dazu die Seitenzahl 1
     expect(digits(8)).toBe(3 * 81 + 1); // drei Sudokus und die Wald-Lösung, dazu die Seitenzahl 8
-    expect(result.texts.some((t) => t.page === 1 && t.text.startsWith('Trage die Ziffern'))).toBe(
-      true,
-    );
+    expect(result.texts.some((t) => t.text.startsWith('Trage die Ziffern'))).toBe(false);
+  });
+
+  it('zeigt Kreuzworträtsel mit Fragen, Lösungswort und Lösung, auch mit Fortsetzung', () => {
+    const entries = cluepools.pools[0].entries;
+    const normal = createCrossword(
+      { type: 'crossword', entries, count: CROSSWORD_COUNT.default, withSolutionWord: true },
+      'Bayern',
+      1,
+    )!;
+    // Lange Fragen bei der größten Anzahl erzwingen eine Fortsetzungsseite.
+    const long = createCrossword(
+      {
+        type: 'crossword',
+        entries: entries.map((e) => ({
+          ...e,
+          clue: `${e.clue} ${'und noch mehr Text '.repeat(3)}`,
+        })),
+        count: CROSSWORD_COUNT.max,
+        withSolutionWord: true,
+      },
+      'Lang',
+      2,
+    )!;
+    const result = draw({ puzzles: [normal, long, puzzle('Wald')], withSolutions: true });
+    expectInsideMargins(result);
+    expect(result.texts.filter((t) => t.text.includes(', Seite ')).map((t) => t.text)).toEqual([
+      'Bayern, Seite 1',
+      'Lang, Seite 2',
+      `Wald, Seite ${result.pages - 1}`,
+    ]);
+    expect(result.texts.some((t) => t.text === 'Fragen (Fortsetzung)')).toBe(true);
+    expect(result.texts.filter((t) => t.page === 1 && t.text === 'Waagerecht')).toHaveLength(1);
+    expect(result.texts.filter((t) => t.page === 1 && t.text === 'Lösungswort')).toHaveLength(1);
+
+    // Jede Nummer steht im Gitter und vor ihrer Frage, auf Seite 1 alle Fragen vollständig.
+    const firstPage = result.texts
+      .filter((t) => t.page === 1)
+      .map((t) => t.text)
+      .join(' ');
+    for (const entry of normal.entries) {
+      const numbers = result.texts.filter((t) => t.page === 1 && t.text === String(entry.number));
+      expect(numbers.length, `Nummer ${entry.number}`).toBeGreaterThanOrEqual(2);
+      expect(firstPage).toContain(`${entry.clue} (${entry.cells.length})`);
+    }
+    const lastPage = result.texts.filter((t) => t.page === result.pages).map((t) => t.text);
+    expect(lastPage).toContain(`Lösungswort: ${normal.solutionWord!.word}`);
+    expect(lastPage).toContain(`Lösungswort: ${long.solutionWord!.word}`);
   });
 
   it('kodiert Umlaute so, wie die Standardschrift sie erwartet', () => {

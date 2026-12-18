@@ -1,6 +1,8 @@
 import type { jsPDF } from 'jspdf';
+import { crosswordClues } from '../puzzles/crossword';
 import {
   cellSize,
+  CrosswordPuzzle,
   DotGridPuzzle,
   SearchPuzzle,
   solutionCells,
@@ -8,7 +10,6 @@ import {
   SudokuPuzzle,
   wordColumns,
 } from '../puzzles/puzzle';
-import { SUDOKU_RULE } from '../puzzles/sudoku';
 import type { PdfBooklet } from './export-booklet';
 import { toPrintable } from './printable';
 import { layoutWords, PositionedWord } from './word-layout';
@@ -38,6 +39,12 @@ const SUDOKU_CELL = 16;
 const SUDOKU_FONT = 28;
 const SUDOKU_THIN_LINE = 0.3;
 const SUDOKU_BOX_LINE = 0.8;
+const CROSSWORD_CELL = 10;
+const CROSSWORD_NUMBER_FONT = 7;
+const CROSSWORD_CIRCLE = 1.7;
+const CLUE_GAP = 8;
+const CLUE_COLUMN = (CONTENT_WIDTH - CLUE_GAP) / 2;
+const CLUE_NUMBER_WIDTH = 8;
 const SOLUTION_WIDTH = 75;
 const SOLUTION_CAPTION_FONT = 11;
 const SOLUTIONS_PER_PAGE = 4;
@@ -75,7 +82,7 @@ export function drawBooklet(doc: jsPDF, { title, withSolutions, puzzles }: PdfBo
     drawCover(doc, title);
   }
 
-  const references: { puzzle: SearchPuzzle | SudokuPuzzle; page: number }[] = [];
+  const references: { puzzle: SearchPuzzle | SudokuPuzzle | CrosswordPuzzle; page: number }[] = [];
   for (const puzzle of puzzles) {
     if (puzzle.type === 'dot-grid') {
       numberedPage();
@@ -86,6 +93,12 @@ export function drawBooklet(doc: jsPDF, { title, withSolutions, puzzles }: PdfBo
       numberedPage();
       references.push({ puzzle, page });
       drawSudokuPuzzle(doc, puzzle);
+      continue;
+    }
+    if (puzzle.type === 'crossword') {
+      numberedPage();
+      references.push({ puzzle, page });
+      drawCrosswordPuzzle(doc, puzzle, numberedPage);
       continue;
     }
     const layout = layoutPuzzle(doc, puzzle);
@@ -243,11 +256,6 @@ function drawSudokuPuzzle(doc: jsPDF, puzzle: SudokuPuzzle): void {
   const gridTop =
     MARGIN.top + capHeight(TITLE_FONT) + (titleLines.length - 1) * lineHeight(TITLE_FONT) + 5;
   drawSudokuGrid(doc, puzzle, MARGIN.left, gridTop, SUDOKU_CELL, false);
-
-  setFont(doc, WORD_FONT);
-  const ruleLines: string[] = doc.splitTextToSize(SUDOKU_RULE, CONTENT_WIDTH);
-  const ruleTop = gridTop + 9 * SUDOKU_CELL + 6 + capHeight(WORD_FONT);
-  ruleLines.forEach((line, i) => doc.text(line, MARGIN.left, ruleTop + i * WORD_LINE));
 }
 
 /** Vorgaben schwarz, mit Lösung kommen die übrigen Ziffern grau dazu. */
@@ -286,9 +294,162 @@ function drawSudokuGrid(
   doc.rect(left, top, size, size);
 }
 
+/** Ein Block aus Zeilen, der nicht über eine Seite hinweg getrennt wird. */
+type ClueBlock = { text: string; number?: string; bold?: boolean }[];
+
+/**
+ * Titel, Gitter, Lösungswort und darunter die Fragen in zwei Spalten. Reicht der Platz nicht,
+ * gehen die Fragen auf Fortsetzungsseiten weiter.
+ */
+function drawCrosswordPuzzle(doc: jsPDF, puzzle: CrosswordPuzzle, nextPage: () => void): void {
+  setFont(doc, TITLE_FONT, 'bold');
+  const titleLines: string[] = doc.splitTextToSize(toPrintable(puzzle.title), CONTENT_WIDTH);
+  drawTitle(doc, titleLines);
+  const gridTop =
+    MARGIN.top + capHeight(TITLE_FONT) + (titleLines.length - 1) * lineHeight(TITLE_FONT) + 5;
+  drawCrosswordGrid(doc, puzzle, MARGIN.left, gridTop, CROSSWORD_CELL, false);
+
+  let bottom = gridTop + puzzle.grid.length * CROSSWORD_CELL;
+  const solution = puzzle.solutionWord;
+  if (solution) {
+    const headingY = bottom + 6 + capHeight(HEADING_FONT);
+    drawHeading(doc, 'Lösungswort', headingY);
+    const top = headingY + 3;
+    solution.word.split('').forEach((_, i) => {
+      const left = MARGIN.left + i * CROSSWORD_CELL;
+      doc.setLineWidth(0.3);
+      doc.rect(left, top, CROSSWORD_CELL, CROSSWORD_CELL);
+      drawCircleIndex(doc, left, top, CROSSWORD_CELL, i + 1);
+    });
+    bottom = top + CROSSWORD_CELL;
+  }
+
+  // Grundlinie der ersten Zeile je Spalte, 1,5 mm bleiben für Unterlängen.
+  const firstTop = bottom + 8 + capHeight(HEADING_FONT);
+  const continuedTop = MARGIN.top + capHeight(HEADING_FONT) + WORD_LINE + 1;
+  const rowsFrom = (top: number) => Math.floor((CONTENT_BOTTOM - 1.5 - top) / WORD_LINE) + 1;
+  const columns = crosswordClues(puzzle).map((group) =>
+    paginateBlocks(clueBlocks(doc, group.heading, group.clues), [
+      rowsFrom(firstTop),
+      rowsFrom(continuedTop),
+    ]),
+  );
+  const pages = Math.max(...columns.map((c) => c.length));
+  for (let p = 0; p < pages; p++) {
+    let top = firstTop;
+    if (p > 0) {
+      nextPage();
+      drawHeading(doc, 'Fragen (Fortsetzung)', MARGIN.top + capHeight(HEADING_FONT));
+      top = continuedTop;
+    }
+    columns.forEach((column, c) => {
+      const left = MARGIN.left + c * (CLUE_COLUMN + CLUE_GAP);
+      (column[p] ?? []).forEach((line, row) => {
+        const y = top + row * WORD_LINE;
+        if (line.bold) {
+          setFont(doc, HEADING_FONT, 'bold');
+          doc.text(line.text, left, y);
+          return;
+        }
+        setFont(doc, WORD_FONT, 'bold');
+        if (line.number) doc.text(line.number, left, y);
+        setFont(doc, WORD_FONT);
+        doc.text(line.text, left + CLUE_NUMBER_WIDTH, y);
+      });
+    });
+  }
+}
+
+function clueBlocks(
+  doc: jsPDF,
+  heading: string,
+  clues: readonly { number: number; text: string }[],
+): ClueBlock[] {
+  setFont(doc, WORD_FONT);
+  return [
+    [{ text: heading, bold: true }],
+    ...clues.map(({ number, text }) => {
+      const lines: string[] = doc.splitTextToSize(
+        toPrintable(text),
+        CLUE_COLUMN - CLUE_NUMBER_WIDTH,
+      );
+      return lines.map((line, i) => ({ text: line, number: i === 0 ? String(number) : undefined }));
+    }),
+  ];
+}
+
+/** Verteilt Blöcke auf Seiten. `rowsPerPage` gilt wie bei `layoutWords`. */
+function paginateBlocks(blocks: readonly ClueBlock[], rowsPerPage: readonly number[]): ClueBlock[] {
+  const pages: ClueBlock[] = [[]];
+  for (const block of blocks) {
+    const capacity = rowsPerPage[Math.min(pages.length - 1, rowsPerPage.length - 1)];
+    if (pages[pages.length - 1].length + block.length > capacity) pages.push([]);
+    pages[pages.length - 1].push(...block);
+  }
+  return pages;
+}
+
+/** Felder mit Rahmen, Nummern und Kreisen fürs Lösungswort. Mit Lösung stehen die Buchstaben drin. */
+function drawCrosswordGrid(
+  doc: jsPDF,
+  { grid, entries, solutionWord }: CrosswordPuzzle,
+  left: number,
+  top: number,
+  cell: number,
+  withSolution: boolean,
+): void {
+  const at = (c: { x: number; y: number }) => `${c.x},${c.y}`;
+  const numbers = new Map(entries.map((e) => [at(e.cells[0]), e.number]));
+  const solution = new Map((solutionWord?.cells ?? []).map((c, i) => [at(c), i + 1]));
+  const font = cell * 1.6;
+
+  doc.setLineWidth(0.3);
+  grid.forEach((row, y) =>
+    row.forEach((letter, x) => {
+      if (!letter) return;
+      const cellLeft = left + x * cell;
+      const cellTop = top + y * cell;
+      const index = solution.get(at({ x, y }));
+      if (withSolution) {
+        if (index) {
+          doc.setFillColor(210, 210, 210);
+          doc.rect(cellLeft, cellTop, cell, cell, 'F');
+        }
+        setFont(doc, font, 'bold');
+        doc.text(letter, cellLeft + cell / 2, cellTop + cell / 2 + capHeight(font) / 2, {
+          align: 'center',
+        });
+      } else {
+        const number = numbers.get(at({ x, y }));
+        if (number) {
+          setFont(doc, CROSSWORD_NUMBER_FONT);
+          doc.text(
+            String(number),
+            cellLeft + 0.7,
+            cellTop + 0.7 + capHeight(CROSSWORD_NUMBER_FONT),
+          );
+        }
+        if (index) drawCircleIndex(doc, cellLeft, cellTop, cell, index);
+      }
+      doc.setLineWidth(0.3);
+      doc.rect(cellLeft, cellTop, cell, cell);
+    }),
+  );
+}
+
+/** Kleiner Kreis unten rechts im Feld mit der Stelle im Lösungswort. */
+function drawCircleIndex(doc: jsPDF, left: number, top: number, cell: number, index: number): void {
+  const x = left + cell - CROSSWORD_CIRCLE - 0.6;
+  const y = top + cell - CROSSWORD_CIRCLE - 0.6;
+  doc.setLineWidth(0.2);
+  doc.circle(x, y, CROSSWORD_CIRCLE, 'S');
+  setFont(doc, 6);
+  doc.text(String(index), x, y + capHeight(6) / 2, { align: 'center' });
+}
+
 function drawSolution(
   doc: jsPDF,
-  puzzle: SearchPuzzle | SudokuPuzzle,
+  puzzle: SearchPuzzle | SudokuPuzzle | CrosswordPuzzle,
   page: number,
   slot: number,
 ): void {
@@ -309,6 +470,17 @@ function drawSolution(
   const gridTop = top + lines.length * lineHeight(SOLUTION_CAPTION_FONT) + 2;
   if (puzzle.type === 'sudoku') {
     drawSudokuGrid(doc, puzzle, left, gridTop, 8, true);
+    return;
+  }
+  if (puzzle.type === 'crossword') {
+    const columns = puzzle.grid[0].length;
+    const cell = Math.min(SOLUTION_WIDTH / columns, CROSSWORD_CELL);
+    drawCrosswordGrid(doc, puzzle, left, gridTop, cell, true);
+    if (puzzle.solutionWord) {
+      setFont(doc, SOLUTION_CAPTION_FONT);
+      const y = gridTop + puzzle.grid.length * cell + 5 + capHeight(SOLUTION_CAPTION_FONT);
+      doc.text(`Lösungswort: ${puzzle.solutionWord.word}`, left, y);
+    }
     return;
   }
   const cell = Math.min(SOLUTION_WIDTH / puzzle.grid[0].length, cellSize(puzzle));

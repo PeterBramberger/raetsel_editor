@@ -53,7 +53,7 @@ Wörterlisten-Datei:
 Fragenpool-Datei (ab Phase 9):
 
 ```json
-{ "version": 1, "pools": [{ "id": "allgemeinwissen", "name": "Allgemeinwissen", "entries": [{ "answer": "Katze", "clue": "Haustier, das miaut" }] }] }
+{ "version": 1, "pools": [{ "id": "bayern", "name": "Bayern", "entries": [{ "answer": "Semmel", "clue": "Bayerisch für Brötchen" }] }] }
 ```
 
 Rätsel sind eine Union mit dem Unterscheidungsfeld `type`. Warenkorb und PDF-Export kennen nur diese Union:
@@ -122,7 +122,7 @@ Ränder im Vorbild: 2,5 cm links, rechts und oben, 2 cm unten.
 
 **Punkteraster**, ein Rätsel pro A4-Seite: oben das leere Raster zum Bearbeiten, unten die vorgezeichnete Figur. Beide Raster sind gleich groß, haben gleich viele Punkte und einen dünnen Außenrahmen.
 
-**Sudoku**, ein Rätsel pro A4-Seite: Felder 1,6 cm, Ziffern 28 pt, dünne Linien zwischen den Feldern und kräftige um die Blöcke. Darunter die Regel in einem Satz.
+**Sudoku**, ein Rätsel pro A4-Seite: Felder 1,6 cm, Ziffern 28 pt, dünne Linien zwischen den Feldern und kräftige um die Blöcke, kein Regeltext.
 
 **Kreuzworträtsel**, ein Rätsel pro A4-Seite: Titel, Gitter mit 1 cm großen Feldern (höchstens 15×15), Kästchen für das Lösungswort, darunter die Fragen in zwei Spalten „Waagerecht" und „Senkrecht" in 12 pt. Nur Felder mit Buchstaben haben einen Rahmen.
 

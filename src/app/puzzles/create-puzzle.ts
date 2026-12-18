@@ -1,10 +1,12 @@
+import { createCrossword, CrosswordSettings } from './crossword';
 import { createDotGrid, DotGridSettings } from './dot-grid';
 import { createNumberSearch, NumberSettings } from './number-search';
 import { Puzzle } from './puzzle';
 import { createSudoku, SudokuSettings } from './sudoku';
 import { createWordSearch, SearchSettings } from './word-search';
 
-export type PuzzleSettings = SearchSettings | NumberSettings | DotGridSettings | SudokuSettings;
+export type PuzzleSettings =
+  SearchSettings | NumberSettings | DotGridSettings | SudokuSettings | CrosswordSettings;
 
 export interface PuzzleResult {
   /** `null`, wenn die Einstellungen kein Rätsel zulassen. */
@@ -25,6 +27,8 @@ export function createPuzzle(settings: PuzzleSettings, title: string, seed: numb
       return { puzzle: createDotGrid(settings, title, seed), unplaced: [], missing: 0 };
     case 'sudoku':
       return { puzzle: createSudoku(settings, title, seed), unplaced: [], missing: 0 };
+    case 'crossword':
+      return { puzzle: createCrossword(settings, title, seed), unplaced: [], missing: 0 };
   }
 }
 
@@ -36,6 +40,11 @@ export function describePuzzle(puzzle: Puzzle): string {
   if (puzzle.type === 'sudoku') {
     const empty = puzzle.givens.flat().filter((digit) => digit === null).length;
     return `9×9, ${empty} freie Felder`;
+  }
+  if (puzzle.type === 'crossword') {
+    const size = `${puzzle.grid[0].length}×${puzzle.grid.length}`;
+    const solution = puzzle.solutionWord ? ', mit Lösungswort' : '';
+    return `${size}, ${puzzle.entries.length} Fragen${solution}`;
   }
   const entries = puzzle.type === 'word-search' ? 'Wörter' : 'Zahlen';
   return `${puzzle.grid[0].length}×${puzzle.grid.length}, ${puzzle.placements.length} ${entries}`;

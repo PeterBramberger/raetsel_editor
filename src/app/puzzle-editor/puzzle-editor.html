@@ -4,15 +4,28 @@
       <fieldset>
         <legend>Rätselart</legend>
         @for (option of kinds; track option.type) {
-          <label class="choice">
-            <input
-              type="radio"
-              name="kind"
-              [checked]="kind() === option.type"
-              (change)="kind.set(option.type)"
-            />
-            {{ option.label }}
-          </label>
+          <div class="kind">
+            <label class="choice">
+              <input
+                type="radio"
+                name="kind"
+                [checked]="kind() === option.type"
+                (change)="kind.set(option.type)"
+              />
+              {{ option.label }}
+            </label>
+            <span
+              class="info"
+              tabindex="0"
+              role="img"
+              [attr.aria-label]="'So geht ' + option.label + ': ' + option.info"
+            >
+              ⓘ
+              <span class="tooltip" aria-hidden="true">
+                {{ option.info }}
+              </span>
+            </span>
+          </div>
         }
       </fieldset>
 
@@ -162,6 +175,58 @@
             }
           </fieldset>
         }
+        @case ('crossword') {
+          @if (pools.status() === 'ready') {
+            <label class="field">
+              Fragenpool
+              <select #poolSelect (change)="selectPool(poolSelect.value)">
+                @if (pools.ownItems().length) {
+                  <optgroup label="Eigene Pools">
+                    @for (item of pools.ownItems(); track item.id) {
+                      <option [value]="item.id" [selected]="item.id === pool()?.id">
+                        {{ item.name }}
+                      </option>
+                    }
+                  </optgroup>
+                }
+                <optgroup label="Mitgelieferte Pools">
+                  @for (item of pools.suppliedItems(); track item.id) {
+                    <option [value]="item.id" [selected]="item.id === pool()?.id">
+                      {{ item.name }}
+                    </option>
+                  }
+                </optgroup>
+              </select>
+            </label>
+            <label class="field">
+              Anzahl der Fragen
+              <input
+                #answerField
+                type="number"
+                [min]="crosswordCount.min"
+                [max]="maxAnswers()"
+                [value]="answerCount()"
+                (change)="setAnswerCount(answerField)"
+              />
+            </label>
+            <label class="choice">
+              <input
+                #solutionWordBox
+                type="checkbox"
+                [checked]="withSolutionWord()"
+                (change)="withSolutionWord.set(solutionWordBox.checked)"
+              />
+              Mit Lösungswort
+            </label>
+          } @else if (pools.status() === 'loading') {
+            <p role="status">Fragenpools werden geladen …</p>
+          } @else {
+            <div role="alert">
+              <p>Die Fragenpools konnten nicht geladen werden.</p>
+              <button type="button" (click)="pools.load()">Erneut versuchen</button>
+            </div>
+          }
+        }
         @case ('sudoku') {
           <fieldset>
             <legend>Schwierigkeit</legend>
@@ -213,6 +278,11 @@
         </div>
         @if (puzzle.type === 'dot-grid') {
           <app-dot-grid-preview [puzzle]="puzzle" />
+        } @else if (puzzle.type === 'crossword') {
+          @if (withSolutionWord() && !puzzle.solutionWord) {
+            <p role="status" class="hint">Für dieses Rätsel hat sich kein Lösungswort gefunden.</p>
+          }
+          <app-crossword-preview [puzzle]="puzzle" [showSolution]="showSolution()" />
         } @else if (puzzle.type === 'sudoku') {
           <app-sudoku-preview [puzzle]="puzzle" [showSolution]="showSolution()" />
         } @else {
@@ -223,6 +293,13 @@
           Mit so kurzen Zahlen geht das nicht. Wähle längere oder weniger Zahlen oder ein größeres
           Gitter.
         </p>
+      } @else if (kind() === 'crossword') {
+        @if (pools.status() === 'ready') {
+          <p role="status">
+            Aus diesem Pool lassen sich nicht genug Antworten kreuzen. Wähle weniger Fragen oder
+            ergänze den Pool.
+          </p>
+        }
       } @else if (kind() === 'sudoku') {
         <p role="status">Gerade ließ sich kein passendes Sudoku erzeugen. Bitte neu würfeln.</p>
         <button type="button" (click)="reroll()">Neu würfeln</button>

@@ -1,6 +1,5 @@
 import { Component, computed, input } from '@angular/core';
 import { SudokuPuzzle } from '../puzzles/puzzle';
-import { SUDOKU_RULE } from '../puzzles/sudoku';
 
 @Component({
   selector: 'app-sudoku-preview',
@@ -21,7 +20,6 @@ import { SUDOKU_RULE } from '../puzzles/sudoku';
         <line [class.box]="i % 3 === 0" x1="0" [attr.y1]="i" x2="9" [attr.y2]="i" />
       }
     </svg>
-    <p>{{ rule }}</p>
   `,
   styles: `
     :host {
@@ -61,7 +59,6 @@ export class SudokuPreview {
   readonly puzzle = input.required<SudokuPuzzle>();
   readonly showSolution = input(false);
 
-  protected readonly rule = SUDOKU_RULE;
   protected readonly lines = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   protected readonly cells = computed(() => {
     const { givens, solution } = this.puzzle();

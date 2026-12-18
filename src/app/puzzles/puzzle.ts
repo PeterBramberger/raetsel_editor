@@ -42,7 +42,33 @@ export interface SudokuPuzzle {
   solution: number[][];
 }
 
-export type Puzzle = SearchPuzzle | DotGridPuzzle | SudokuPuzzle;
+/** Eine Antwort mit ihrer Frage, wie sie in einem Fragenpool steht. */
+export interface ClueEntry {
+  /** Normale Schreibweise ohne Umlaute, zum Beispiel „Bruecke“. */
+  answer: string;
+  clue: string;
+}
+
+export interface CrosswordEntry extends ClueEntry {
+  number: number;
+  direction: 'across' | 'down';
+  cells: Cell[];
+}
+
+export interface CrosswordPuzzle {
+  type: 'crossword';
+  id: string;
+  title: string;
+  seed: number;
+  /** Zeilenweise: `grid[y][x]`, Großbuchstabe der Lösung oder `null` für ein freies Feld. */
+  grid: (string | null)[][];
+  /** Nach Nummer sortiert, bei gleicher Nummer erst waagerecht. */
+  entries: CrosswordEntry[];
+  /** `null`, wenn ausgeschaltet oder kein Wort gepasst hat. */
+  solutionWord: { word: string; cells: Cell[] } | null;
+}
+
+export type Puzzle = SearchPuzzle | DotGridPuzzle | SudokuPuzzle | CrosswordPuzzle;
 
 /** Alle Zellen der Lösung als Schlüssel `zeile * spalten + spalte`. */
 export function solutionCells(puzzle: SearchPuzzle): Set<number> {
