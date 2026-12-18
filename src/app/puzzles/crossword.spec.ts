@@ -85,11 +85,16 @@ describe('createCrossword', () => {
     60_000,
   );
 
-  it.each([CROSSWORD_COUNT.min, CROSSWORD_COUNT.max])('schafft %i Antworten', (count) => {
-    for (let seed = 0; seed < 20; seed++) {
-      expectValid(createCrossword(settings({ count }), '', seed)!, count);
-    }
-  });
+  // Bis zu 0,3 s je Rätsel: Auf langsameren Rechnern wie bei GitHub reichen 5 s nicht.
+  it.each([CROSSWORD_COUNT.min, CROSSWORD_COUNT.max])(
+    'schafft %i Antworten',
+    (count) => {
+      for (let seed = 0; seed < 20; seed++) {
+        expectValid(createCrossword(settings({ count }), '', seed)!, count);
+      }
+    },
+    60_000,
+  );
 
   it('lässt das Lösungswort weg, wenn es ausgeschaltet ist', () => {
     expect(createCrossword(settings({ withSolutionWord: false }), '', 1)!.solutionWord).toBeNull();
